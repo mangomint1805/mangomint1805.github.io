@@ -709,11 +709,19 @@ function loadRosterRemote() {
     if ((d.t || 0) > (ROS.t || 0)) { try { const v = JSON.parse(d.v); if (v && v.cls) { ROS = Object.assign({ cls: {}, link: {}, t: 0 }, v); try { localStorage.setItem(RKEY, JSON.stringify(ROS)); } catch (e) {} rosOptions(); renderRoster(); } } catch (e) {} }
   }).catch(() => {});
 }
+// lớp đã kết thúc: ROS.cls[mã].end = 'dd/mm/yyyy' → xếp xuống nhóm "Đã kết thúc", không tự chọn
+const clsEnded = c => !!(ROS.cls[c] && ROS.cls[c].end);
+function clsOptHtml(codes) {
+  const one = c => '<option value="' + esc(c) + '">' + esc(c) + ' · ' + ROS.cls[c].s.length + ' bạn' + (clsEnded(c) ? ' · đã kết thúc ' + esc(ROS.cls[c].end) : '') + '</option>';
+  const on = codes.filter(c => !clsEnded(c)), off = codes.filter(clsEnded);
+  return on.map(one).join('') + (off.length ? '<optgroup label="Đã kết thúc">' + off.map(one).join('') + '</optgroup>' : '');
+}
+function pickCls(f, codes, want) { if (codes.includes(want) && !clsEnded(want)) f.value = want; else { const a = codes.find(c => !clsEnded(c)); if (a) f.value = a; else if (codes.includes(want)) f.value = want; } }
 function rosOptions() {
   const f = $('rosCls'), codes = Object.keys(ROS.cls).sort();
   let want = f.value; if (!want) try { want = localStorage.getItem('gv.rosCls') || ''; } catch (e) {}
-  f.innerHTML = codes.length ? codes.map(c => '<option value="' + esc(c) + '">' + esc(c) + ' · ' + ROS.cls[c].s.length + ' bạn</option>').join('') : '<option value="">Chưa có danh sách — bấm “Dán danh sách từ ERP”</option>';
-  if (codes.includes(want)) f.value = want;
+  f.innerHTML = codes.length ? clsOptHtml(codes) : '<option value="">Chưa có danh sách — bấm “Dán danh sách từ ERP”</option>';
+  if (codes.length) pickCls(f, codes, want);
 }
 // tìm học viên trong lớp ứng với một tài khoản Google: ghép tay > email trên ERP > trùng họ tên > trùng tên + họ đệm
 function matchIdx(v, code, S) {
@@ -739,7 +747,7 @@ function renderRoster() {
   const got = S.map(() => []), un = [];
   vis.forEach(v => { const i = matchIdx(v, code, S); if (i >= 0) got[i].push(v); else if (!ROS.link[v.e] && (!EL.get(v.e) || EL.get(v.e) === code)) un.push(v); });
   const done = got.filter(g => g.length).length;
-  $('rosSum').textContent = done + '/' + S.length + ' bạn đã vào · ' + (S.length - done) + ' bạn chưa vào';
+  $('rosSum').textContent = (C.end ? '🏁 Lớp đã kết thúc ' + C.end + ' · ' : '') + done + '/' + S.length + ' bạn đã vào · ' + (S.length - done) + ' bạn chưa vào';
   const order = S.map((s, i) => i).sort((a, b) => (got[a].length ? 1 : 0) - (got[b].length ? 1 : 0) || a - b); // chưa vào lên trước
   $('rosB').innerHTML = order.map(i => {
     const s = S[i], g = got[i], c = g.reduce((a, v) => a + v.c, 0), last = Math.max(0, ...g.map(v => v.last));
@@ -974,8 +982,8 @@ let vtSeq = 0;
 function vtOptions() {
   const f = $('vtCls'); if (!f) return;
   const codes = Object.keys(ROS.cls).sort(); let want = f.value; if (!want) try { want = localStorage.getItem('gv.vtCls') || localStorage.getItem('gv.rosCls') || ''; } catch (e) {}
-  f.innerHTML = codes.length ? codes.map(c => '<option value="' + esc(c) + '">' + esc(c) + ' · ' + ROS.cls[c].s.length + ' bạn</option>').join('') : '<option value="">Chưa có danh sách lớp (dán ở tab 📈 Truy cập web)</option>';
-  if (codes.includes(want)) f.value = want;
+  f.innerHTML = codes.length ? clsOptHtml(codes) : '<option value="">Chưa có danh sách lớp (dán ở tab 📈 Truy cập web)</option>';
+  if (codes.length) pickCls(f, codes, want);
 }
 let ERPC = { t: 0, p: null };
 function loadErp(force) {
