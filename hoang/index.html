@@ -205,7 +205,14 @@ document.addEventListener('click',e=>{
   updScore();
 });
 document.addEventListener('change',e=>{const cb=e.target.closest('input[data-full]');if(!cb)return;S[cur.date]=S[cur.date]||{a:{}};S[cur.date].done=cb.checked;save();});
-function route(){if(location.hash==='#gv')return gvView();const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
+function logged(){try{return !!JSON.parse(localStorage.getItem('mt.acc')||'null')}catch(e){return false}}
+let gateT=0;
+function gate(){
+  $('app').innerHTML='<div class="top"><a class="brand" href="/">Minto English</a><span class="muted">Lộ trình riêng</span></div><div class="card hero"><h1>Lộ trình TOEIC của <em>Hoàng</em></h1><p>Em <b>đăng nhập bằng tài khoản Google</b> để bắt đầu học nhé. Kết quả mỗi ngày sẽ tự gửi cho thầy theo dõi, đổi máy cũng không mất.</p><div id="accbox"><p class="muted">Đang tải nút đăng nhập…</p></div><p class="muted" style="margin-top:10px">Nếu em đang mở link trong Zalo / Messenger: bấm dấu ⋯ góc trên rồi chọn <b>Mở bằng trình duyệt</b> (Chrome / Safari) trước khi đăng nhập.</p></div><p class="muted" style="text-align:center"><a href="#gv">Thầy xem tiến độ</a></p>';
+  const ab=$('accbox');if(window.MACC)MACC.render(ab);
+  clearInterval(gateT);gateT=setInterval(()=>{if(logged()){clearInterval(gateT);route();}else if(window.MACC&&ab.textContent.indexOf('Đang tải')>=0)MACC.render(ab);},1000);
+}
+function route(){if(location.hash==='#gv')return gvView();if(!logged())return gate();const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
 window.addEventListener('hashchange',route);route();
 })();
 </script>
