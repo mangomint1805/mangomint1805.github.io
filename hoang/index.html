@@ -128,6 +128,7 @@ function home(){
   h+='</div>';
   if(VIEW)h='<div class="card" style="border-color:#4b3aa8"><b>👀 Thầy đang xem tiến độ của '+esc(VIEW.name||VIEW.email)+'</b><div class="muted">Cập nhật lần cuối: '+(VIEW.at?new Date(VIEW.at).toLocaleString('vi-VN'):'chưa có')+' · <a href="#" id="exitgv">Thoát</a></div></div>'+h;
   else h+='<div class="card"><b>Lưu tiến độ để thầy theo dõi</b><p class="muted" style="margin:4px 0 8px">Em đăng nhập bằng tài khoản Google, kết quả từng ngày sẽ tự gửi cho thầy và không mất khi đổi máy.</p><div id="accbox"></div></div>';
+  if(!VIEW)h+='<a class="day" href="/summary-new/?lop=TOA122624"><span class="d" style="font-size:1.4rem">📘</span><span class="t"><b>Bài trên lớp TOA122624</b><span class="muted">Tóm tắt các bài thầy đã dạy trên lớp (web Tóm tắt)</span></span><span class="s">→</span></a>';
   h+='<div class="card"><h2>Kết quả test đầu vào (01/12)</h2><p class="muted">Nghe 22/50 · Đọc 20/50 · làm trên điện thoại, 49 phút. Đỏ là phần cần ưu tiên.</p><div class="bars">';
   INTAKE.parts.forEach(([n,a,b])=>{const p=Math.round(a*100/b);h+='<div class="bar'+(p<40?' weak':'')+'"><span>'+n+'</span><i><u style="width:'+p+'%"></u></i><span>'+a+'/'+b+'</span></div>';});
   h+='</div></div>';
@@ -212,7 +213,7 @@ function gate(){
   const ab=$('accbox');if(window.MACC)MACC.render(ab);
   clearInterval(gateT);gateT=setInterval(()=>{if(logged()){clearInterval(gateT);route();}else if(window.MACC&&ab.textContent.indexOf('Đang tải')>=0)MACC.render(ab);},1000);
 }
-function route(){if(location.hash==='#gv')return gvView();if(!logged())return gate();const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
+function route(){if(location.hash==='#gv')return gvView();if(!logged())return gate();if(!localStorage.getItem(KEY))save();const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
 window.addEventListener('hashchange',route);route();
 })();
 </script>
