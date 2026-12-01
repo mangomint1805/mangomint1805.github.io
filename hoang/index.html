@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Lộ trình TOEIC của Hoàng · Minto English</title>
+<link rel="icon" type="image/png" href="../fav-64.png?v=3">
+<meta name="theme-color" content="#9a5f14">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf7f0;--card:#fff;--ink:#1f2430;--dim:#5b6270;--line:#eadfcd;--brand:#9a5f14;--brand-soft:#fbecd3;--ok:#1d7a46;--ok-soft:#e1f4e8;--bad:#b3261e;--bad-soft:#fbe4e1;--r:16px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--brand)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 80px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.25;margin:0 0 .4em}
+h1{font-size:1.7rem}h2{font-size:1.3rem}h3{font-size:1.08rem;margin-top:1em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.brand{font-weight:700;color:var(--brand);text-decoration:none;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.hero{background:linear-gradient(135deg,#fff3dd,#fff);position:relative;overflow:hidden}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.count{display:flex;gap:10px;align-items:baseline;margin:6px 0 2px}
+.count b{font:700 2.6rem/1 Fraunces,serif;color:var(--brand)}
+.muted{color:var(--dim);font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--brand-soft);border-radius:12px;padding:8px 10px;text-align:center}
+.stat b{display:block;font:700 1.25rem Fraunces,serif}
+.stat span{font-size:.78rem;color:var(--dim)}
+.bars{display:grid;gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:92px 1fr 44px;align-items:center;gap:8px;font-size:.86rem}
+.bar i{display:block;height:10px;border-radius:6px;background:#f0e6d6;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--brand);border-radius:6px}
+.bar.weak i u{background:var(--bad)}
+.prog{height:10px;border-radius:6px;background:#f0e6d6;overflow:hidden;margin:8px 0 4px}
+.prog u{display:block;height:100%;background:var(--ok)}
+.week h2{margin-top:20px}
+.day{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0;text-decoration:none;color:inherit}
+.day .d{flex:none;width:52px;text-align:center;border-radius:10px;background:var(--brand-soft);padding:4px 0;font-size:.75rem;color:var(--brand)}
+.day .d b{display:block;font:700 1.2rem Fraunces,serif;color:var(--ink)}
+.day .t{flex:1;min-width:0}
+.day .t b{display:block;font-weight:600}
+.day .s{flex:none;font-size:.8rem;color:var(--dim);text-align:right}
+.day.today{border:2px solid var(--brand);box-shadow:0 4px 18px rgba(154,95,20,.15)}
+.day.done .d{background:var(--ok-soft);color:var(--ok)}
+.day.future{opacity:.72}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.tag.test{background:#e8e4ff;color:#4b3aa8}.tag.review{background:var(--ok-soft);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:12px;padding:10px 16px;font:600 1rem "IBM Plex Sans";text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brand)}
+.tip table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0;display:block;overflow-x:auto}
+.tip th,.tip td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tip th{background:var(--brand-soft)}
+.tip .ex{background:#fff8ea;border-left:4px solid var(--brand);padding:8px 12px;border-radius:8px}
+.tip ul{padding-left:20px}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fc{border:1px solid var(--line);border-radius:12px;padding:12px 10px;background:#fffdf8;min-height:70px;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;user-select:none}
+.fc b{font-size:1.02rem}
+.fc span{font-size:.88rem;color:var(--dim)}
+.fc.on{background:var(--brand-soft)}
+.q{border-top:1px dashed var(--line);padding:14px 0}
+.q:first-child{border-top:0}
+.qn{font-weight:700;color:var(--brand);margin-right:4px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font:inherit;color:inherit;cursor:pointer}
+.opt:hover{border-color:var(--brand)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.abc{display:flex;gap:10px;margin-top:8px}
+.abc .opt{text-align:center;font-weight:700;font-size:1.1rem}
+.xp{margin-top:8px;background:#f7f3ea;border-radius:10px;padding:10px 12px;font-size:.92rem;white-space:pre-line}
+.xp .vi{color:var(--dim)}
+audio{width:100%;margin:6px 0}
+.pic{width:100%;border-radius:12px;border:1px solid var(--line)}
+.passage{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.95rem;margin:8px 0;overflow-x:auto}
+.passage img{max-width:100%}
+.passage .blank{background:var(--brand-soft);border-radius:4px;padding:0 4px;font-weight:700}
+.set h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.score{font:600 .9rem "IBM Plex Sans";color:var(--dim)}
+.script{font-size:.9rem;margin-top:8px}
+.script p{margin:4px 0}
+.back{text-decoration:none;font-weight:600}
+.done-box{text-align:center}
+.done-box b{font:700 2rem Fraunces,serif;color:var(--ok)}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+details summary{cursor:pointer;font-weight:600;color:var(--brand)}
+@media(min-width:600px){.abc .opt{max-width:90px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">Đang tải…</div>
+<script src="plan.js?v=1"></script>
+<script>
+(function(){
+const EXAM=new Date('2026-12-28T07:00:00+07:00');
+const BASE='/toeic/';
+const KEY='hoang.toeic.v1';
+const LET='ABCD';
+const INTAKE={total:145,lc:22,rc:20,parts:[['Part 1',1,2],['Part 2',9,18],['Part 3',7,18],['Part 4',5,12],['Part 5',5,15],['Part 6',5,8],['Part 7',10,27]]};
+const P=window.HPLAN||[];
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todayStr=()=>{const d=new Date(Date.now()+7*3600e3);return d.toISOString().slice(0,10)};
+const fmt=ds=>{const [y,m,d]=ds.split('-');const wd=['CN','T2','T3','T4','T5','T6','T7'][new Date(ds+'T12:00:00+07:00').getUTCDay()];return {d:+d,m:+m,wd}};
+const loaded={};
+function loadTest(t){if(loaded[t])return loaded[t];loaded[t]=new Promise((res,rej)=>{if(window.ETSDATA&&window.ETSDATA[t])return res();const s=document.createElement('script');s.src=BASE+'data/t'+t+'.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Không tải được đề '+t));document.head.appendChild(s);});return loaded[t];}
+function dayStat(i){const day=P[i];let tot=0,ok=0;const a=(S[day.date]||{}).a||{};day.sets.forEach(st=>(st.items||[]).forEach(it=>{const qs=qKeys(it);qs.forEach(k=>{if(k in a){tot++;if(a[k].ok)ok++;}})}));return {tot,ok,need:countQs(day),full:day.sets.some(s=>s.full)}}
+function qKeys(it){const n=it[3]||1;const b=it.slice(0,3).join('-');const ks=[];for(let i=0;i<n;i++)ks.push(b+'#'+i);return ks;}
+function countQs(day){let n=0;day.sets.forEach(st=>(st.items||[]).forEach(it=>n+=qKeys(it).length));return n;}
+function isDone(i){const d=P[i];const st=S[d.date]||{};if(st.done)return true;const x=dayStat(i);return x.need>0&&x.tot>=x.need;}
+
+function home(){
+  const now=new Date();const left=Math.max(0,Math.ceil((EXAM-now)/864e5));
+  const t=todayStr();let doneN=0,ok=0,tot=0;P.forEach((d,i)=>{if(isDone(i))doneN++;const x=dayStat(i);ok+=x.ok;tot+=x.tot;});
+  let h='<div class="top"><a class="brand" href="/">Minto English</a><span class="muted">Lộ trình riêng</span></div>';
+  h+='<div class="card hero"><h1>Lộ trình TOEIC của <em>Hoàng</em></h1><div class="count"><b>'+left+'</b><span>ngày nữa tới kỳ thi <b>28/12</b></span></div>';
+  h+='<div class="stats"><div class="stat"><b>145</b><span>điểm đầu vào</span></div><div class="stat"><b>'+doneN+'/'+P.length+'</b><span>ngày đã học</span></div><div class="stat"><b>'+(tot?Math.round(ok*100/tot)+'%':'–')+'</b><span>câu đúng</span></div></div>';
+  h+='<div class="prog"><u style="width:'+Math.round(doneN*100/P.length)+'%"></u></div>';
+  const ti=P.findIndex(d=>d.date===t);const nx=ti>=0?ti:P.findIndex(d=>d.date>t);
+  if(nx>=0)h+='<p style="margin:12px 0 0"><a class="btn" href="#d'+nx+'">'+(ti>=0?'▶ Học bài hôm nay':'▶ Bài tiếp theo')+'</a></p>';
+  h+='</div>';
+  h+='<div class="card"><h2>Kết quả test đầu vào (01/12)</h2><p class="muted">Nghe 22/50 · Đọc 20/50 · làm trên điện thoại, 49 phút. Đỏ là phần cần ưu tiên.</p><div class="bars">';
+  INTAKE.parts.forEach(([n,a,b])=>{const p=Math.round(a*100/b);h+='<div class="bar'+(p<40?' weak':'')+'"><span>'+n+'</span><i><u style="width:'+p+'%"></u></i><span>'+a+'/'+b+'</span></div>';});
+  h+='</div></div>';
+  const weeks=[['Tuần 1 · Part 5 từ loại + Part 2',0,7],['Tuần 2 · Thì, bị động, giới từ + Part 1',7,14],['Tuần 3 · Part 3, 4, 6, 7',14,21],['Tuần 4 · Đề full + về đích',21,P.length]];
+  weeks.forEach(([wn,a,b])=>{h+='<div class="week"><h2>'+wn+'</h2>';for(let i=a;i<b&&i<P.length;i++){const d=P[i],f=fmt(d.date),done=isDone(i),x=dayStat(i);const cls=(d.date===t?' today':'')+(done?' done':'')+(d.date>t?' future':'');const tag=d.kind==='test'?'<span class="tag test">Đề full</span>':d.kind==='review'?'<span class="tag review">Ôn tập</span>':d.kind==='rest'?'<span class="tag">Trước ngày thi</span>':'';
+    h+='<a class="day'+cls+'" href="#d'+i+'"><span class="d">'+f.wd+'<b>'+f.d+'</b>/'+f.m+'</span><span class="t"><b>'+esc(d.title)+'</b>'+tag+'</span><span class="s">'+(done?'✓ Xong':x.tot?x.ok+'/'+x.tot:(d.date===t?'Hôm nay':''))+'</span></a>';}
+    h+='</div>';});
+  h+='<p class="muted" style="text-align:center;margin-top:24px">Tiến độ lưu trên máy này. Học xong mỗi ngày em chụp màn hình gửi thầy nhé 💪</p>';
+  $('app').innerHTML=h;window.scrollTo(0,0);
+}
+
+function optBtns(key,opts,ans,showText){const a=(S[cur.date]||{}).a||{};const done=a[key];return '<div class="'+(showText?'opts':'abc')+'" data-k="'+key+'" data-ans="'+ans+'">'+opts.map((o,i)=>{const L=LET[i];let c='opt';if(done){if(L===ans)c+=' ok';else if(done.c===L)c+=' bad';}return '<button class="'+c+'" data-c="'+L+'"'+(done?' disabled':'')+'>'+(showText?'<b>('+L+')</b> '+esc(o):L)+'</button>'}).join('')+'</div>';}
+let cur=null;
+function rec(key,choice,ans){S[cur.date]=S[cur.date]||{a:{}};S[cur.date].a=S[cur.date].a||{};S[cur.date].a[key]={c:choice,ok:choice===ans};save();}
+
+function renderItem(t,part,n,key0){
+  const D=window.ETSDATA[t];const au=f=>'<audio controls preload="none" src="'+BASE+'audio/t'+t+'/'+esc(f)+'"></audio>';
+  const a=(S[cur.date]||{}).a||{};
+  if(part==='p5'){const q=D.rc.p5.find(x=>x.n===n);const k=key0+'#0';return '<div class="q"><div><span class="qn">'+(++qno)+'.</span>'+esc(q.q)+'</div>'+optBtns(k,q.opts,q.ans,true)+'<div class="xp"'+(a[k]?'':' hidden')+'>'+esc(q.xp||'')+'</div></div>';}
+  if(part==='p1'||part==='p2'){const q=D.lc[part].find(x=>x.n===n);const k=key0+'#0';const n_=part==='p1'?4:3;
+    const rev='<div class="xp"'+(a[k]?'':' hidden')+'>'+(q.q?'<b>'+esc(q.q)+'</b>'+(q.qvi?'<br><span class="vi">'+esc(q.qvi)+'</span>':'')+'\n':'')+q.opts.map((o,i)=>'('+LET[i]+') '+esc(o)+(q.vi&&q.vi[i]?' <span class="vi">· '+esc(q.vi[i])+'</span>':'')).join('\n')+'\nĐáp án đúng: <b>'+q.ans+'</b></div>';
+    return '<div class="q"><div><span class="qn">'+(++qno)+'.</span>'+(part==='p1'?'Nhìn tranh, nghe và chọn câu tả đúng.':'Nghe câu hỏi và chọn câu trả lời phù hợp.')+'</div>'+(part==='p1'?'<img class="pic" loading="lazy" src="'+BASE+'img/t'+t+'/'+esc(q.img)+'" alt="Tranh">':'')+au(q.a)+optBtns(k,LET.slice(0,n_).split(''),q.ans,false)+rev+'</div>';}
+  if(part==='p3'||part==='p4'){const g=D.lc[part].find(x=>x.ns[0]===n);let h='<div class="q"><div class="muted">Câu '+(qno+1)+'–'+(qno+g.qs.length)+': đọc trước câu hỏi rồi bấm nghe.</div>'+au(g.a)+(g.img?'<img class="pic" src="'+BASE+'img/t'+t+'/'+esc(g.img)+'" alt="Hình">':'');
+    let all=true;g.qs.forEach((q,i)=>{const k=key0+'#'+i;if(!a[k])all=false;h+='<div style="margin-top:10px"><span class="qn">'+(++qno)+'.</span>'+esc(q.q)+(q.qvi&&a[k]?'<div class="muted">'+esc(q.qvi)+'</div>':'')+optBtns(k,q.opts,q.ans,true)+'</div>';});
+    h+='<details class="script"'+(all?'':' hidden')+' data-g="'+key0+'"><summary>Xem lời thoại</summary>'+g.script.map(l=>'<p><b>'+esc(l[0]||'')+'</b> '+esc(l[1])+'<br><span class="muted">'+esc(l[2]||'')+'</span></p>').join('')+'</details></div>';return h;}
+  if(part==='p6'||part==='p7'){const g=D.rc[part].find(x=>x.ns[0]===n);let h='<div class="q"><div class="muted">'+esc(g.head||'')+'</div>'+(g.passage?'<div class="passage">'+g.passage+'</div>':'')+(g.passages||[]).map(p=>'<div class="passage">'+p+'</div>').join('');
+    g.qs.forEach((q,i)=>{const k=key0+'#'+i;h+='<div style="margin-top:10px"><span class="qn">'+(++qno)+'.</span>'+(q.q?esc(q.q):'Chỗ trống số '+q.n)+optBtns(k,q.opts,q.ans,true)+'<div class="xp"'+(a[k]?'':' hidden')+'>'+esc(q.xp||'')+'</div></div>';});
+    return h+'</div>';}
+  return '';
+}
+let qno=0;
+async function dayView(i){
+  const d=P[i];if(!d)return home();cur=d;qno=0;const f=fmt(d.date);
+  let h='<div class="top"><a class="back" href="#">← Lộ trình</a><span class="muted">Ngày '+(i+1)+'/'+P.length+' · '+f.wd+' '+f.d+'/'+f.m+'</span></div>';
+  h+='<div class="card"><h1>'+esc(d.title)+'</h1><div class="tip">'+d.tip+'</div></div>';
+  if(d.vocab.length)h+='<div class="card"><h2>Từ vựng hôm nay</h2><p class="muted">Bấm vào thẻ để xem nghĩa. Đọc to mỗi từ 3 lần.</p><div class="vocab">'+d.vocab.map(v=>'<div class="fc" data-vi="'+esc(v[1])+'" data-en="'+esc(v[0])+'"><b>'+esc(v[0])+'</b><span>bấm để xem nghĩa</span></div>').join('')+'</div></div>';
+  h+='<div id="sets"><div class="card muted">Đang tải câu luyện…</div></div>';
+  h+='<div class="nav2">'+(i>0?'<a class="btn ghost" href="#d'+(i-1)+'">← Hôm trước</a>':'<span></span>')+(i<P.length-1?'<a class="btn ghost" href="#d'+(i+1)+'">Hôm sau →</a>':'')+'</div>';
+  $('app').innerHTML=h;window.scrollTo(0,0);
+  const tests=[...new Set(d.sets.flatMap(s=>(s.items||[]).map(it=>it[0])))];
+  let sh='';
+  try{await Promise.all(tests.map(loadTest));
+    d.sets.forEach((st,si)=>{
+      if(st.full){const url=BASE+'test.html?t='+st.full;sh+='<div class="card set"><h3>'+esc(st.label)+'</h3><p>'+(st.sec==='lc'?'Làm <b>phần Nghe (câu 1–100)</b>, 45 phút, đeo tai nghe và làm một mạch.':st.sec==='rc'?'Làm <b>phần Đọc (câu 101–200)</b> trong 75 phút, bấm giờ thật.':'Làm <b>trọn 200 câu</b> trong 120 phút như thi thật.')+'</p><p><a class="btn" target="_blank" rel="noopener" href="'+url+'">Mở đề Test '+st.full+' ↗</a></p><p><label><input type="checkbox" data-full="'+si+'"'+((S[d.date]||{}).done?' checked':'')+'> Em đã làm xong phần này</label></p></div>';return;}
+      sh+='<div class="card set"><h3>'+esc(st.label)+'<span class="score" data-set="'+si+'"></span></h3>';
+      st.items.forEach(it=>{sh+=renderItem(it[0],it[1],it[2],it.slice(0,3).join('-'));});
+      sh+='</div>';});
+    if(!d.sets.length)sh='';
+    sh+='<div class="card done-box" id="dbox"></div>';
+  }catch(e){sh='<div class="card">Không tải được câu luyện. Em kiểm tra mạng rồi tải lại trang nhé.</div>';}
+  $('sets').innerHTML=sh;updScore();
+}
+function updScore(){if(!cur)return;const i=P.indexOf(cur);const x=dayStat(i);const box=$('dbox');if(!box)return;
+  if(x.need&&x.tot>=x.need){box.innerHTML='<div>Em đã xong bài hôm nay 🎉</div><b>'+x.ok+'/'+x.tot+'</b><div class="muted">câu đúng ('+Math.round(x.ok*100/x.tot)+'%). Chụp màn hình gửi thầy nhé!</div>';}
+  else if(x.need)box.innerHTML='<div class="muted">Đã làm '+x.tot+'/'+x.need+' câu · đúng '+x.ok+'</div>';else box.remove();}
+document.addEventListener('click',e=>{
+  const fc=e.target.closest('.fc');if(fc){fc.classList.toggle('on');fc.querySelector('span').textContent=fc.classList.contains('on')?fc.dataset.vi:'bấm để xem nghĩa';return;}
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;const box=b.parentElement;const k=box.dataset.k,ans=box.dataset.ans,c=b.dataset.c;
+  rec(k,c,ans);box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.c===ans)x.classList.add('ok');else if(x===b)x.classList.add('bad');});
+  const xp=box.nextElementSibling;if(xp&&xp.classList.contains('xp'))xp.hidden=false;
+  const q=box.closest('.q');const det=q&&q.querySelector('details.script');if(det){const pend=[...q.querySelectorAll('.opts')].some(o=>!o.querySelector('.opt[disabled]'));if(!pend)det.hidden=false;}
+  updScore();
+});
+document.addEventListener('change',e=>{const cb=e.target.closest('input[data-full]');if(!cb)return;S[cur.date]=S[cur.date]||{a:{}};S[cur.date].done=cb.checked;save();});
+function route(){const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
+window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>
