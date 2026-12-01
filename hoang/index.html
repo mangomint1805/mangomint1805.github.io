@@ -93,16 +93,18 @@ details summary{cursor:pointer;font-weight:600;color:var(--brand)}
 <body>
 <div class="wrap" id="app">Đang tải…</div>
 <script src="plan.js?v=1"></script>
+<script>(function(){var s=document.createElement('script');s.src='/acc.js?v=10';s.onload=function(){try{window.MACC.preload();var b=document.getElementById('accbox');if(b)window.MACC.render(b);}catch(e){}};document.head.appendChild(s);})();</script>
 <script>
 (function(){
 const EXAM=new Date('2026-12-28T07:00:00+07:00');
 const BASE='/toeic/';
-const KEY='hoang.toeic.v1';
+const KEY='mt.hoang';
 const LET='ABCD';
 const INTAKE={total:145,lc:22,rc:20,parts:[['Part 1',1,2],['Part 2',9,18],['Part 3',7,18],['Part 4',5,12],['Part 5',5,15],['Part 6',5,8],['Part 7',10,27]]};
 const P=window.HPLAN||[];
-let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('hoang.toeic.v1')||'{}')}catch(e){S={}}
+let VIEW=null; // giáo viên xem tiến độ: {name,email,at}
+const save=()=>{if(VIEW)return;S._at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const todayStr=()=>{const d=new Date(Date.now()+7*3600e3);return d.toISOString().slice(0,10)};
@@ -124,6 +126,8 @@ function home(){
   const ti=P.findIndex(d=>d.date===t);const nx=ti>=0?ti:P.findIndex(d=>d.date>t);
   if(nx>=0)h+='<p style="margin:12px 0 0"><a class="btn" href="#d'+nx+'">'+(ti>=0?'▶ Học bài hôm nay':'▶ Bài tiếp theo')+'</a></p>';
   h+='</div>';
+  if(VIEW)h='<div class="card" style="border-color:#4b3aa8"><b>👀 Thầy đang xem tiến độ của '+esc(VIEW.name||VIEW.email)+'</b><div class="muted">Cập nhật lần cuối: '+(VIEW.at?new Date(VIEW.at).toLocaleString('vi-VN'):'chưa có')+' · <a href="#" id="exitgv">Thoát</a></div></div>'+h;
+  else h+='<div class="card"><b>Lưu tiến độ để thầy theo dõi</b><p class="muted" style="margin:4px 0 8px">Em đăng nhập bằng tài khoản Google, kết quả từng ngày sẽ tự gửi cho thầy và không mất khi đổi máy.</p><div id="accbox"></div></div>';
   h+='<div class="card"><h2>Kết quả test đầu vào (01/12)</h2><p class="muted">Nghe 22/50 · Đọc 20/50 · làm trên điện thoại, 49 phút. Đỏ là phần cần ưu tiên.</p><div class="bars">';
   INTAKE.parts.forEach(([n,a,b])=>{const p=Math.round(a*100/b);h+='<div class="bar'+(p<40?' weak':'')+'"><span>'+n+'</span><i><u style="width:'+p+'%"></u></i><span>'+a+'/'+b+'</span></div>';});
   h+='</div></div>';
@@ -132,7 +136,20 @@ function home(){
     h+='<a class="day'+cls+'" href="#d'+i+'"><span class="d">'+f.wd+'<b>'+f.d+'</b>/'+f.m+'</span><span class="t"><b>'+esc(d.title)+'</b>'+tag+'</span><span class="s">'+(done?'✓ Xong':x.tot?x.ok+'/'+x.tot:(d.date===t?'Hôm nay':''))+'</span></a>';}
     h+='</div>';});
   h+='<p class="muted" style="text-align:center;margin-top:24px">Tiến độ lưu trên máy này. Học xong mỗi ngày em chụp màn hình gửi thầy nhé 💪</p>';
+  h+='<p class="muted" style="text-align:center"><a href="#gv">Thầy xem tiến độ</a></p>';
   $('app').innerHTML=h;window.scrollTo(0,0);
+  const ab=$('accbox');if(ab&&window.MACC)MACC.render(ab);
+  const ex=$('exitgv');if(ex)ex.onclick=ev=>{ev.preventDefault();location.reload();};
+}
+async function gvView(){
+  $('app').innerHTML='<div class="card">Đang tải tiến độ của Hoàng…</div>';
+  try{for(let i=0;i<40&&!(window.MACC&&MACC.user&&MACC.user());i++)await new Promise(r=>setTimeout(r,250));
+    if(!window.MACC||!MACC.user||!MACC.user())throw new Error('Thầy đăng nhập tài khoản giáo viên ở trang chủ Minto English trước rồi mở lại link này nhé.');
+    const x=await MACC.fs();const qs=await x.F.getDocs(x.F.collection(x.db,'users'));let best=null;
+    qs.forEach(d=>{const v=d.data();const r=v.d&&v.d[KEY];if(!r)return;let o;try{o=JSON.parse(r)}catch(e){return}if(!best||(o._at||0)>(best.S._at||0))best={S:o,name:v.name,email:v.email};});
+    if(!best)throw new Error('Chưa có dữ liệu: Hoàng chưa đăng nhập Google trên trang này, hoặc chưa làm bài nào.');
+    S=best.S;VIEW={name:best.name,email:best.email,at:S._at};history.replaceState(null,'','#');home();
+  }catch(e){$('app').innerHTML='<div class="card"><p>'+esc(e.message||e)+'</p><p><a href="#">← Về lộ trình</a></p></div>';}
 }
 
 function optBtns(key,opts,ans,showText){const a=(S[cur.date]||{}).a||{};const done=a[key];return '<div class="'+(showText?'opts':'abc')+'" data-k="'+key+'" data-ans="'+ans+'">'+opts.map((o,i)=>{const L=LET[i];let c='opt';if(done){if(L===ans)c+=' ok';else if(done.c===L)c+=' bad';}return '<button class="'+c+'" data-c="'+L+'"'+(done?' disabled':'')+'>'+(showText?'<b>('+L+')</b> '+esc(o):L)+'</button>'}).join('')+'</div>';}
@@ -181,14 +198,14 @@ function updScore(){if(!cur)return;const i=P.indexOf(cur);const x=dayStat(i);con
   else if(x.need)box.innerHTML='<div class="muted">Đã làm '+x.tot+'/'+x.need+' câu · đúng '+x.ok+'</div>';else box.remove();}
 document.addEventListener('click',e=>{
   const fc=e.target.closest('.fc');if(fc){fc.classList.toggle('on');fc.querySelector('span').textContent=fc.classList.contains('on')?fc.dataset.vi:'bấm để xem nghĩa';return;}
-  const b=e.target.closest('.opt');if(!b||b.disabled)return;const box=b.parentElement;const k=box.dataset.k,ans=box.dataset.ans,c=b.dataset.c;
+  const b=e.target.closest('.opt');if(!b||b.disabled||VIEW)return;const box=b.parentElement;const k=box.dataset.k,ans=box.dataset.ans,c=b.dataset.c;
   rec(k,c,ans);box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.c===ans)x.classList.add('ok');else if(x===b)x.classList.add('bad');});
   const xp=box.nextElementSibling;if(xp&&xp.classList.contains('xp'))xp.hidden=false;
   const q=box.closest('.q');const det=q&&q.querySelector('details.script');if(det){const pend=[...q.querySelectorAll('.opts')].some(o=>!o.querySelector('.opt[disabled]'));if(!pend)det.hidden=false;}
   updScore();
 });
 document.addEventListener('change',e=>{const cb=e.target.closest('input[data-full]');if(!cb)return;S[cur.date]=S[cur.date]||{a:{}};S[cur.date].done=cb.checked;save();});
-function route(){const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
+function route(){if(location.hash==='#gv')return gvView();const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
 window.addEventListener('hashchange',route);route();
 })();
 </script>
