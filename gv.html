@@ -193,6 +193,7 @@ tr:last-child td{border-bottom:0}td.n{text-align:right;white-space:nowrap}
       <button type="button" role="tab" data-t="toeic">📘 TOEIC<small>Luyện đề ETS</small></button>
       <button type="button" role="tab" data-t="ielts">📗 IELTS<small>Cambridge</small></button>
       <button type="button" role="tab" data-t="summary">📒 Tóm tắt<small>lớp Ms.Hoa</small></button>
+      <button type="button" role="tab" data-t="mix">🏫 THPT<small>lớp MIX</small></button>
     </div>
 
     <h2><span class="dotl"></span>Đang online</h2>
@@ -452,9 +453,9 @@ const DBURL = 'https://minto-english-default-rtdb.asia-southeast1.firebasedataba
 const CFG = { apiKey: 'AIzaSyA7LEweMPy4tSjjR_An_KZaGXSzGI2nQv4', authDomain: 'minto-english.firebaseapp.com', databaseURL: DBURL, projectId: 'minto-english', storageBucket: 'minto-english.firebasestorage.app', messagingSenderId: '160119750089', appId: '1:160119750089:web:aac59cf8b1f577c035bc18' };
 const TEACHER = '979n45';
 function eh(t) { t = String(t || '').toLowerCase(); let x = 2166136261; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); }
-const SITES = ['toeic', 'cam', 'summary-new', 'summary-old'];
-const NAME = { toeic: 'TOEIC ETS', cam: 'IELTS Cam', 'summary-new': 'TOEIC Pre (mới)', 'summary-old': 'TOEIC Pre (cũ)' };
-const TABS = { toeic: ['toeic'], ielts: ['cam'], summary: ['summary-new', 'summary-old'] };
+const SITES = ['toeic', 'cam', 'summary-new', 'summary-old', 'summary-thpt'];
+const NAME = { toeic: 'TOEIC ETS', cam: 'IELTS Cam', 'summary-new': 'TOEIC Pre (mới)', 'summary-old': 'TOEIC Pre (cũ)', 'summary-thpt': 'THPT lớp MIX' };
+const TABS = { toeic: ['toeic'], ielts: ['cam'], summary: ['summary-new', 'summary-old'], mix: ['summary-thpt'] };
 let tab = 'toeic'; try { tab = localStorage.getItem('tk.tab') || 'toeic'; } catch (e) {} if (!TABS[tab]) tab = 'toeic';
 const tabSites = () => TABS[tab], isSum = () => tab === 'summary';
 const curSites = () => $('fSite').value ? [$('fSite').value] : tabSites();
@@ -495,6 +496,9 @@ function title(path, site) {
   if ((m = base.match(/^(?:mock|thi-thu)-?(\d*)$/i))) return 'Mock test' + (m[1] ? ' ' + (+m[1]) : '');
   if (base === 'test') return 'Bài thi';
   if ((m = base.match(/^revision-?(\d+)$/i))) return 'Weekly Revision ' + (+m[1]);
+  if ((m = base.match(/^buoi-(\d+)-chua-bai$/i))) return 'Buổi ' + (+m[1]) + ' · Chữa bài trong sách';
+  if ((m = base.match(/^buoi-(\d+)-/i))) return 'Buổi ' + (+m[1]) + ' · Tóm tắt';
+  if (base === 'bai-tap') return 'Bài tập về nhà' + ((m = String(path).match(/[?&]b=b(\d+)/)) ? ' · Buổi ' + m[1] : '');
   if (segs.includes('chuyen-de')) return 'Chuyên đề · ' + base.replace(/-/g, ' ');
   if ((m = base.match(/progress-test-?(\d+)/i))) return 'Ôn tập Progress Test ' + (+m[1]);
   const nice = { 'ho-so': 'Hồ sơ', 'xep-hang': 'Xếp hạng tuần', 'cap-nhat': 'Cập nhật', 'flashcard': 'Flashcard', 'flashcards': 'Flashcard' };
@@ -568,7 +572,7 @@ async function loadHist() {
       const out = []; const v = sn.val() || {};
       for (const k in v) { const x = v[k]; if (x && typeof x.t === 'number') out.push({ id: k, s, t: x.t, k: x.k || '', u: x.u || '', i: x.i || '', e: x.e || '', n: x.n || '', l: typeof x.l === 'string' ? x.l : '' }); }
       return out;
-    })));
+    }, () => [])));
     if (seq !== loadSeq) return;
     rows = parts.flat().sort((a, b) => b.t - a.t);
     EL = new Map(); rows.forEach(r => { if (r.e && r.l && !EL.has(r.e)) EL.set(r.e, r.l); });
@@ -945,12 +949,13 @@ function csv() {
 
 // ---------- dọn dữ liệu ----------
 async function clean() {
-  if (!confirm('Xoá toàn bộ lịch sử xem trang cũ hơn 60 ngày ở cả 4 web? Không khôi phục được.')) return;
+  if (!confirm('Xoá toàn bộ lịch sử xem trang cũ hơn 60 ngày ở tất cả các web? Không khôi phục được.')) return;
   const b = $('clean'), cut = now() - 60 * DAY, stale = now() - 15 * 60000; b.disabled = true; $('cleanMsg').textContent = 'Đang xoá…';
   try {
     let nLog = 0, nWho = 0;
     for (const s of SITES) {
-      const sn = await D.get(D.query(D.ref(db, 'log/' + s), D.orderByChild('t'), D.endAt(cut)));
+      const sn = await D.get(D.query(D.ref(db, 'log/' + s), D.orderByChild('t'), D.endAt(cut))).catch(() => null);
+      if (!sn) continue; // web chưa có luật trong Firebase
       const keys = Object.keys(sn.val() || {});
       for (let i = 0; i < keys.length; i += 500) { const u = {}; keys.slice(i, i + 500).forEach(k => { u[k] = null; }); await D.update(D.ref(db, 'log/' + s), u); }
       nLog += keys.length;
