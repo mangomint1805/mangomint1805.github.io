@@ -88,6 +88,7 @@ audio{width:100%;margin:6px 0}
 .nav2{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
 details summary{cursor:pointer;font-weight:600;color:var(--brand)}
 @media(min-width:600px){.abc .opt{max-width:90px}}
+.tipcard h3{margin:14px 0 4px;font-size:1rem}.tipcard p{margin:4px 0}
 </style>
 </head>
 <body>
@@ -126,6 +127,19 @@ function home(){
   const ti=P.findIndex(d=>d.date===t);const nx=ti>=0?ti:P.findIndex(d=>d.date>t);
   if(nx>=0)h+='<p style="margin:12px 0 0"><a class="btn" href="#d'+nx+'">'+(ti>=0?'▶ Học bài hôm nay':'▶ Bài tiếp theo')+'</a></p>';
   h+='</div>';
+  h+='<div class="card tipcard"><h2>💡 Thầy nhận xét tuần 1 (07/12)</h2>'+
+    '<p>Hoàng học đều mỗi ngày, rất tốt! Part 5 đã lên từ <b>3/12</b> (02/12) tới <b>10/16</b> (07/12). Part 2 đúng khoảng <b>2/3</b>. Thầy xem các câu em sai và thấy 3 lỗi hay lặp lại nhất:</p>'+
+    '<h3>1. Chỗ trống đứng trước danh từ → chọn TÍNH TỪ</h3>'+
+    '<p>Đây là lỗi em gặp nhiều nhất. Ví dụ <i>a ------- domestic flight</i>, <i>------- discounts</i>, <i>the ------- surveys</i>, <i>------- customers</i>: chỗ trống đứng ngay trước danh từ nên cần tính từ (connecting, deep, completed, satisfied), không chọn trạng từ <b>-ly</b> hay danh từ <b>-tion/-ity</b>.</p>'+
+    '<p class="muted">Đuôi tính từ hay gặp: -al, -ful, -ive, -able/-ible, -ous, -ent/-ant, -ed, -ing.</p>'+
+    '<h3>2. Chỗ trống đứng cạnh động từ hoặc tính từ → chọn TRẠNG TỪ (-ly)</h3>'+
+    '<p><i>can ------- store</i> → securely · <i>has grown -------</i> → significantly · <i>is ------- being evaluated</i> → actively · <i>------- responsible</i> → financially. Câu đã đủ chủ ngữ và động từ thì chỗ trống thường là trạng từ.</p>'+
+    '<h3>3. Động từ + người + TO V</h3>'+
+    '<p><b>ask / allow / require / encourage + người + to V</b>: <i>are asked to respect</i>, <i>allows customers to place</i>. <b>prefer / plan / decide / hope + to V</b>: <i>prefers to commute</i>. Câu chưa có động từ chính thì chọn động từ chia thì: <i>Maria Stanley revealed…</i></p>'+
+    '<h3>Part 2: nghe CHỮ ĐẦU câu hỏi</h3>'+
+    '<p><b>When</b> → thời gian (Right after lunch), <b>Who</b> → người (The florist…, We\'re using a recorded video), <b>Where</b> → nơi chốn hoặc nguồn (From a supplier…). Em hay chọn đáp án có <b>từ nghe giống câu hỏi</b> (start → started, arrangements → arranged): đó thường là <b>bẫy</b>. Với câu trần thuật (<i>I\'d like to attend the job fair</i>) thì đáp án hay là câu trả lời gián tiếp (Registration closed yesterday).</p>'+
+    '<h3>Mỗi ngày làm thêm</h3>'+
+    '<p>Câu nào sai, em đọc lời giải rồi <b>chép lại câu đó vào vở</b>, gạch dưới từ đứng trước và sau chỗ trống. Không chắc thì loại đáp án sai trước, đừng chọn bừa (A) nha. Cố lên, còn 3 tuần thôi! 💪</p></div>';
   if(VIEW)h='<div class="card" style="border-color:#4b3aa8"><b>👀 Thầy đang xem tiến độ của '+esc(VIEW.name||VIEW.email)+'</b><div class="muted">Cập nhật lần cuối: '+(VIEW.at?new Date(VIEW.at).toLocaleString('vi-VN'):'chưa có')+' · <a href="#" id="exitgv">Thoát</a></div></div>'+h;
   else h+='<div class="card"><b>Lưu tiến độ để thầy theo dõi</b><p class="muted" style="margin:4px 0 8px">Em đăng nhập bằng tài khoản Google, kết quả từng ngày sẽ tự gửi cho thầy và không mất khi đổi máy.</p><div id="accbox"></div></div>';
   if(!VIEW)h+='<a class="day" href="/summary-new/?lop=TOA122624"><span class="d" style="font-size:1.4rem">📘</span><span class="t"><b>Bài trên lớp TOA122624</b><span class="muted">Tóm tắt các bài thầy đã dạy trên lớp (web Tóm tắt)</span></span><span class="s">→</span></a>';
