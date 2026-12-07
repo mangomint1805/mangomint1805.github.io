@@ -93,7 +93,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--brand)}
 </head>
 <body>
 <div class="wrap" id="app">Đang tải…</div>
-<script src="plan.js?v=1"></script>
+<script src="plan.js?v=1"></script><script src="extra.js?v=1"></script>
 <script>(function(){var s=document.createElement('script');s.src='/acc.js?v=10';s.onload=function(){try{window.MACC.preload();var b=document.getElementById('accbox');if(b)window.MACC.render(b);}catch(e){}};document.head.appendChild(s);})();</script>
 <script>
 (function(){
@@ -102,7 +102,7 @@ const BASE='/toeic/';
 const KEY='mt.hoang';
 const LET='ABCD';
 const INTAKE={total:145,lc:22,rc:20,parts:[['Part 1',1,2],['Part 2',9,18],['Part 3',7,18],['Part 4',5,12],['Part 5',5,15],['Part 6',5,8],['Part 7',10,27]]};
-const P=window.HPLAN||[];
+const P=window.HPLAN||[];const XP=window.HEXTRA||[];
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('hoang.toeic.v1')||'{}')}catch(e){S={}}
 let VIEW=null; // giáo viên xem tiến độ: {name,email,at}
 const save=()=>{if(VIEW)return;S._at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -112,7 +112,7 @@ const todayStr=()=>{const d=new Date(Date.now()+7*3600e3);return d.toISOString()
 const fmt=ds=>{const [y,m,d]=ds.split('-');const wd=['CN','T2','T3','T4','T5','T6','T7'][new Date(ds+'T12:00:00+07:00').getUTCDay()];return {d:+d,m:+m,wd}};
 const loaded={};
 function loadTest(t){if(loaded[t])return loaded[t];loaded[t]=new Promise((res,rej)=>{if(window.ETSDATA&&window.ETSDATA[t])return res();const s=document.createElement('script');s.src=BASE+'data/t'+t+'.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Không tải được đề '+t));document.head.appendChild(s);});return loaded[t];}
-function dayStat(i){const day=P[i];let tot=0,ok=0;const a=(S[day.date]||{}).a||{};day.sets.forEach(st=>(st.items||[]).forEach(it=>{const qs=qKeys(it);qs.forEach(k=>{if(k in a){tot++;if(a[k].ok)ok++;}})}));return {tot,ok,need:countQs(day),full:day.sets.some(s=>s.full)}}
+function dayStat(i){const day=typeof i==="object"?i:P[i];let tot=0,ok=0;const a=(S[day.date]||{}).a||{};day.sets.forEach(st=>(st.items||[]).forEach(it=>{const qs=qKeys(it);qs.forEach(k=>{if(k in a){tot++;if(a[k].ok)ok++;}})}));return {tot,ok,need:countQs(day),full:day.sets.some(s=>s.full)}}
 function qKeys(it){const n=it[3]||1;const b=it.slice(0,3).join('-');const ks=[];for(let i=0;i<n;i++)ks.push(b+'#'+i);return ks;}
 function countQs(day){let n=0;day.sets.forEach(st=>(st.items||[]).forEach(it=>n+=qKeys(it).length));return n;}
 function isDone(i){const d=P[i];const st=S[d.date]||{};if(st.done)return true;const x=dayStat(i);return x.need>0&&x.tot>=x.need;}
@@ -146,6 +146,7 @@ function home(){
   h+='<div class="card"><h2>Kết quả test đầu vào (01/12)</h2><p class="muted">Nghe 22/50 · Đọc 20/50 · làm trên điện thoại, 49 phút. Đỏ là phần cần ưu tiên.</p><div class="bars">';
   INTAKE.parts.forEach(([n,a,b])=>{const p=Math.round(a*100/b);h+='<div class="bar'+(p<40?' weak':'')+'"><span>'+n+'</span><i><u style="width:'+p+'%"></u></i><span>'+a+'/'+b+'</span></div>';});
   h+='</div></div>';
+  if(XP.length){h+='<div class="week"><h2>🎯 Luyện thêm · Nghe + Part 5 từ vựng</h2><p class="muted" style="margin:0 0 8px">Thầy giao thêm cho em. Làm xen kẽ khi rảnh, mỗi bài khoảng 15 phút.</p>';XP.forEach((d,k)=>{const x=dayStat(d),done=x.need>0&&x.tot>=x.need;h+='<a class="day'+(done?' done':'')+'" href="#x'+k+'"><span class="d" style="font-size:1.4rem">'+(d.title.startsWith('Luyện nghe')?'🎧':'📝')+'</span><span class="t"><b>'+esc(d.title)+'</b></span><span class="s">'+(done?'✓ '+x.ok+'/'+x.tot:x.tot?x.ok+'/'+x.tot:'')+'</span></a>';});h+='</div>';}
   const weeks=[['Tuần 1 · Part 5 từ loại + Part 2',0,7],['Tuần 2 · Thì, bị động, giới từ + Part 1',7,14],['Tuần 3 · Part 3, 4, 6, 7',14,21],['Tuần 4 · Đề full + về đích',21,P.length]];
   weeks.forEach(([wn,a,b])=>{h+='<div class="week"><h2>'+wn+'</h2>';for(let i=a;i<b&&i<P.length;i++){const d=P[i],f=fmt(d.date),done=isDone(i),x=dayStat(i);const cls=(d.date===t?' today':'')+(done?' done':'')+(d.date>t?' future':'');const tag=d.kind==='test'?'<span class="tag test">Đề full</span>':d.kind==='review'?'<span class="tag review">Ôn tập</span>':d.kind==='rest'?'<span class="tag">Trước ngày thi</span>':'';
     h+='<a class="day'+cls+'" href="#d'+i+'"><span class="d">'+f.wd+'<b>'+f.d+'</b>/'+f.m+'</span><span class="t"><b>'+esc(d.title)+'</b>'+tag+'</span><span class="s">'+(done?'✓ Xong':x.tot?x.ok+'/'+x.tot:(d.date===t?'Hôm nay':''))+'</span></a>';}
@@ -188,12 +189,12 @@ function renderItem(t,part,n,key0){
 }
 let qno=0;
 async function dayView(i){
-  const d=P[i];if(!d)return home();cur=d;qno=0;const f=fmt(d.date);
-  let h='<div class="top"><a class="back" href="#">← Lộ trình</a><span class="muted">Ngày '+(i+1)+'/'+P.length+' · '+f.wd+' '+f.d+'/'+f.m+'</span></div>';
+  const isX=typeof i==="string",xi=isX?+i.slice(1):-1;const d=isX?XP[xi]:P[i];if(!d)return home();cur=d;qno=0;const f=isX?null:fmt(d.date);
+  let h='<div class="top"><a class="back" href="#">← Lộ trình</a><span class="muted">'+(isX?'Luyện thêm '+(xi+1)+'/'+XP.length:'Ngày '+(i+1)+'/'+P.length+' · '+f.wd+' '+f.d+'/'+f.m)+'</span></div>';
   h+='<div class="card"><h1>'+esc(d.title)+'</h1><div class="tip">'+d.tip+'</div></div>';
   if(d.vocab.length)h+='<div class="card"><h2>Từ vựng hôm nay</h2><p class="muted">Bấm vào thẻ để xem nghĩa. Đọc to mỗi từ 3 lần.</p><div class="vocab">'+d.vocab.map(v=>'<div class="fc" data-vi="'+esc(v[1])+'" data-en="'+esc(v[0])+'"><b>'+esc(v[0])+'</b><span>bấm để xem nghĩa</span></div>').join('')+'</div></div>';
   h+='<div id="sets"><div class="card muted">Đang tải câu luyện…</div></div>';
-  h+='<div class="nav2">'+(i>0?'<a class="btn ghost" href="#d'+(i-1)+'">← Hôm trước</a>':'<span></span>')+(i<P.length-1?'<a class="btn ghost" href="#d'+(i+1)+'">Hôm sau →</a>':'')+'</div>';
+  h+=isX?'<div class="nav2">'+(xi>0?'<a class="btn ghost" href="#x'+(xi-1)+'">← Bài trước</a>':'<span></span>')+(xi<XP.length-1?'<a class="btn ghost" href="#x'+(xi+1)+'">Bài sau →</a>':'')+'</div>':'<div class="nav2">'+(i>0?'<a class="btn ghost" href="#d'+(i-1)+'">← Hôm trước</a>':'<span></span>')+(i<P.length-1?'<a class="btn ghost" href="#d'+(i+1)+'">Hôm sau →</a>':'')+'</div>';
   $('app').innerHTML=h;window.scrollTo(0,0);
   const tests=[...new Set(d.sets.flatMap(s=>(s.items||[]).map(it=>it[0])))];
   let sh='';
@@ -208,7 +209,7 @@ async function dayView(i){
   }catch(e){sh='<div class="card">Không tải được câu luyện. Em kiểm tra mạng rồi tải lại trang nhé.</div>';}
   $('sets').innerHTML=sh;updScore();
 }
-function updScore(){if(!cur)return;const i=P.indexOf(cur);const x=dayStat(i);const box=$('dbox');if(!box)return;
+function updScore(){if(!cur)return;const i=P.indexOf(cur);const x=dayStat(i<0?cur:i);const box=$('dbox');if(!box)return;
   if(x.need&&x.tot>=x.need){box.innerHTML='<div>Em đã xong bài hôm nay 🎉</div><b>'+x.ok+'/'+x.tot+'</b><div class="muted">câu đúng ('+Math.round(x.ok*100/x.tot)+'%). Chụp màn hình gửi thầy nhé!</div>';}
   else if(x.need)box.innerHTML='<div class="muted">Đã làm '+x.tot+'/'+x.need+' câu · đúng '+x.ok+'</div>';else box.remove();}
 document.addEventListener('click',e=>{
@@ -227,7 +228,7 @@ function gate(){
   const ab=$('accbox');if(window.MACC)MACC.render(ab);
   clearInterval(gateT);gateT=setInterval(()=>{if(logged()){clearInterval(gateT);route();}else if(window.MACC&&ab.textContent.indexOf('Đang tải')>=0)MACC.render(ab);},1000);
 }
-function route(){if(location.hash==='#gv')return gvView();if(!logged())return gate();if(!localStorage.getItem(KEY))save();const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
+function route(){if(location.hash==='#gv')return gvView();if(!logged())return gate();if(!localStorage.getItem(KEY))save();const mx=location.hash.match(/^#x(\d+)/);if(mx)return dayView('x'+mx[1]);const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
 window.addEventListener('hashchange',route);route();
 })();
 </script>
