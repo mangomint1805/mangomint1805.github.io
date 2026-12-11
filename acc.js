@@ -23,7 +23,7 @@
     if (f === 'self' || (f !== 'fb' && (ios || safari))) CFG.authDomain = location.hostname;
   })();
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  var RE = /^(ets26\.|cam\d+\.|cam\.|cam20\.|mt\.|vocab\.|summaryNew\.|summaryOld\.)/, EXCL = /^mt\.(acc|sync)/;
+  var RE = /^(ets26\.|cam\d+\.|cam\.|cam20\.|mt\.|vocab\.|summaryNew\.|summaryOld\.|aptis\.)/, EXCL = /^mt\.(acc|sync)/;
   var LS = window.localStorage, rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
   function get(k) { try { return LS.getItem(k); } catch (e) { return null; } }
   function J(k, d) { try { var v = JSON.parse(get(k)); return v == null ? d : v; } catch (e) { return d; } }

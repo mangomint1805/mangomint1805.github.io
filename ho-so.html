@@ -40,7 +40,7 @@ html[data-skin="scifi"] :is(.mdeco, .mdeco2) { background-image: url("data:image
 .list a,.list div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--ink);font-size:14.5px;margin:6px 0}
 .list small{color:var(--dim)}.list .r{color:var(--brand-ink);font-weight:700;white-space:nowrap}
 .tag{display:inline-block;font:700 10.5px/1 'IBM Plex Sans';letter-spacing:.06em;border-radius:6px;padding:4px 6px;margin-right:6px;vertical-align:1px}
-.tag.toeic{background:#f2e2c4;color:#6b4410}.tag.ielts{background:#f7e3df;color:#b0453a}
+.tag.toeic{background:#f2e2c4;color:#6b4410}.tag.ielts{background:#f7e3df;color:#b0453a}.tag.aptis{background:#dff0ea;color:#1f6f57}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.two{grid-template-columns:1fr}}
 .legend{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--dim);margin-top:6px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
 
@@ -56,7 +56,7 @@ html[data-skin="scifi"] :is(.mdeco, .mdeco2) { background-image: url("data:image
 <div id="app"></div>
 <p class="hint" style="text-align:center;margin-top:30px">Minto English · ミント英語</p>
 </div>
-<script src="progress.js?v=4"></script>
+<script src="progress.js?v=5"></script>
 <script src="partwk.js?v=2"></script>
 <script src="diem.js?v=1"></script>
 <script>
@@ -88,12 +88,12 @@ function render(){
   h+='<div class="card"><div class="tiles">'+
     [['🔥 '+o.streak,'ngày liên tục'],[o.ndays,'ngày đã học'],[o.week.pts,'điểm tuần này ('+o.week.days+' ngày)'],[o.cards,'từ trong flashcard'+(o.cardsDue?' · '+o.cardsDue+' cần ôn':'')],
      [o.toeic.best?'~'+o.toeic.best:'–','TOEIC cao nhất (Full test)'],[o.toeic.mini,'ngày làm đề mini'],[(o.ielts.bestL||'–')+' / '+(o.ielts.bestR||'–'),'IELTS band cao nhất L / R'],[o.ielts.ws,'bài Writing đã gửi'],
-     [o.nen.toeic+o.nen.ielts,'bài Kiến thức nền đã học'],[o.badges.toeic+o.badges.ielts,'huy hiệu đã mở']].map(function(t){ return '<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>'; }).join('')+'</div></div>';
+     [o.nen.toeic+o.nen.ielts,'bài Kiến thức nền đã học'],[o.badges.toeic+o.badges.ielts,'huy hiệu đã mở']].concat(o.aptis&&(o.aptis.subs||o.aptis.ws)?[[(o.aptis.lv.reading||'–')+' / '+(o.aptis.lv.listening||'–'),'Aptis cao nhất Reading / Listening'],[o.aptis.subs+' · '+o.aptis.ws,'bài Aptis đã chấm · bài Writing đã gửi']]:[]).map(function(t){ return '<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>'; }).join('')+'</div></div>';
   h+='<div class="card"><h3>📅 Lịch học 20 tuần gần đây</h3>'+P.heat(o.days,o.act,20)+'<div class="legend">Ít <i style="background:#eee7da"></i><i style="background:#f2d08f"></i><i style="background:#d9a248"></i><i style="background:#a8691a"></i> Nhiều</div></div>';
   h+='<div class="card"><h3>📈 Tiến bộ theo Part (TOEIC)</h3><div id="pwk"></div></div>';
   h+='<div class="two">';
-  h+='<div class="card"><h3>▶ Bài đang làm dở</h3><div class="list">'+(o.unfinished.length?o.unfinished.map(function(u){ return '<a href="'+esc(u.href)+'"><span><span class="tag '+u.site+'">'+(u.site==='toeic'?'TOEIC':'IELTS')+'</span><b>'+esc(u.label)+'</b><br><small>'+esc(u.sub)+'</small></span><span class="r">Làm tiếp →</span></a>'; }).join(''):'<p class="hint">Không có bài nào làm dở 👍</p>')+'</div></div>';
-  h+='<div class="card"><h3>🕘 Bài nộp gần đây</h3><div class="list">'+(o.recent.length?o.recent.map(function(r){ var tg=r.href?'a href="'+esc(r.href)+'"'+(VIEW?' data-src="'+esc(r.src)+'" data-rk="'+esc(r.rk)+'"':''):'div'; return '<'+tg+'><span><span class="tag '+r.site+'">'+(r.site==='toeic'?'TOEIC':'IELTS')+'</span>'+esc(r.label)+'<br><small>'+new Date(r.at).toLocaleDateString('vi-VN')+(r.href?(VIEW?' · 👀 bấm để xem bài làm chi tiết':' · 👀 bấm để xem lại bài'):'')+'</small></span><span class="r">'+esc(r.res)+'</span></'+(r.href?'a':'div')+'>'; }).join(''):'<p class="hint">Chưa nộp bài nào.</p>')+'</div></div>';
+  h+='<div class="card"><h3>▶ Bài đang làm dở</h3><div class="list">'+(o.unfinished.length?o.unfinished.map(function(u){ return '<a href="'+esc(u.href)+'"><span><span class="tag '+u.site+'">'+({toeic:'TOEIC',ielts:'IELTS',aptis:'APTIS'}[u.site]||'')+'</span><b>'+esc(u.label)+'</b><br><small>'+esc(u.sub)+'</small></span><span class="r">Làm tiếp →</span></a>'; }).join(''):'<p class="hint">Không có bài nào làm dở 👍</p>')+'</div></div>';
+  h+='<div class="card"><h3>🕘 Bài nộp gần đây</h3><div class="list">'+(o.recent.length?o.recent.map(function(r){ var tg=r.href?'a href="'+esc(r.href)+'"'+(VIEW?' data-src="'+esc(r.src)+'" data-rk="'+esc(r.rk)+'"':''):'div'; return '<'+tg+'><span><span class="tag '+r.site+'">'+({toeic:'TOEIC',ielts:'IELTS',aptis:'APTIS'}[r.site]||'')+'</span>'+esc(r.label)+'<br><small>'+new Date(r.at).toLocaleDateString('vi-VN')+(r.href?(VIEW?' · 👀 bấm để xem bài làm chi tiết':' · 👀 bấm để xem lại bài'):'')+'</small></span><span class="r">'+esc(r.res)+'</span></'+(r.href?'a':'div')+'>'; }).join(''):'<p class="hint">Chưa nộp bài nào.</p>')+'</div></div>';
   h+='</div>';
   var pl=[]; if(o.place.toeic) pl.push(['toeic','TOEIC',o.place.toeic.lvl,o.place.toeic.got+'/'+o.place.toeic.total,'toeic/xep-lop.html']); if(o.place.ielts) pl.push(['ielts','IELTS','band '+o.place.ielts.band,o.place.ielts.got+'/'+o.place.ielts.total,'cam/xep-lop.html']);
   h+='<div class="two"><div class="card"><h3>🧭 Kiểm tra xếp lớp</h3><div class="list">'+(pl.length?pl.map(function(p){ return '<a href="'+p[4]+'"><span><span class="tag '+p[0]+'">'+p[1]+'</span>'+esc(p[2])+'</span><span class="r">'+p[3]+'</span></a>'; }).join(''):'')+
@@ -137,6 +137,6 @@ function drawFb(){
 window.MACCPAINT=render; window.afterAcc=function(){ MACC.ready().then(function(){ setTimeout(render,300); }); }; render();
 
 </script>
-<script src="acc.js?v=10" onload="if(!INAPP)MACC.preload(); if(window.afterAcc) afterAcc();"></script>
+<script src="acc.js?v=11" onload="if(!INAPP)MACC.preload(); if(window.afterAcc) afterAcc();"></script>
 </body>
 </html>

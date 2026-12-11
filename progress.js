@@ -1,4 +1,4 @@
-/* Minto English — tổng hợp tiến độ học từ cả web TOEIC và IELTS (cùng tên miền nên dùng chung dữ liệu trên máy). */
+/* Minto English — tổng hợp tiến độ học từ các web TOEIC, IELTS và Aptis (cùng tên miền nên dùng chung dữ liệu trên máy). */
 (function () {
   'use strict';
   var SRC = null; // khi xem dữ liệu của học sinh khác (trang giáo viên): { khoá: chuỗi JSON }
@@ -12,6 +12,10 @@
   function BD(b) { return /^v/.test(b) ? String(b) : 'c' + b; }
   var TMODE = { full: 'Full test', lc: 'Listening', rc: 'Reading' }; for (var i = 1; i <= 7; i++) TMODE['p' + i] = 'Luyện Part ' + i;
 
+  var ASK = { core: 'Grammar & Vocab', reading: 'Reading', listening: 'Listening', writing: 'Writing', speaking: 'Speaking' };
+  function APN(p) { return p === 'g' ? 'chỉ Grammar' : p === 'v' ? 'chỉ Vocabulary' : 'Part ' + String(p).slice(1); }
+  function aptisName(t) { var m = /^t(\d+)$/.exec(t || ''); if (m) return 'Practice Test ' + m[1]; m = /^w(\d+)$/.exec(t || ''); return m ? 'Writing đề ' + (+m[1]) : String(t || ''); }
+
   function summary() {
     var days = {}, o = { today: dkey(new Date()), acc: J('mt.acc', null) };
     o.lop = (raw('cam20.lop') || '').trim(); o.name = (raw('cam20.name') || '').trim() || (o.acc && o.acc.name) || '';
@@ -24,6 +28,15 @@
     var I = { subs: 0, bestL: 0, bestR: 0, ws: 0 };
     BOOKS.forEach(function (b) { J('cam' + b + '.hist', []).forEach(function (r) { if (!r) return; I.subs++; if (r.t) days[dkey(r.t)] = 1; if (r.total === 40) { var bd = +r.band || 0; if (r.sec === 'L') I.bestL = Math.max(I.bestL, bd); else I.bestR = Math.max(I.bestR, bd); } }); });
     J('cam.ws.hist', []).forEach(function (r) { if (r && r.t) { days[dkey(r.t)] = 1; I.ws++; } });
+    // Aptis (web aptis/: aptis.hist = [{ t: đề, s: kỹ năng, p: Part riêng, got, tot, sc: điểm /50, lv: CEFR, at, thi }])
+    var AH = J('aptis.hist', []), AP = { subs: 0, ws: 0, best: {}, lv: {} }, LVN = { A0: 0, A1: 1, A2: 2, B1: 3, B2: 4, C: 5 };
+    AH.forEach(function (r) {
+      if (!r) return; if (r.at) days[dkey(r.at)] = 1;
+      if (r.s === 'writing') { AP.ws++; return; }
+      AP.subs++;
+      if (!r.p && r.sc != null) { if (!(AP.best[r.s] >= r.sc)) AP.best[r.s] = r.sc; if (r.lv && !(LVN[AP.lv[r.s]] >= LVN[r.lv])) AP.lv[r.s] = r.lv; }
+    });
+    o.aptis = AP;
     // Kiến thức nền, flashcard, huy hiệu, xếp lớp
     o.nen = {}; ['toeic', 'ielts'].forEach(function (s) { var n = J('mt.nen.' + s, {}); o.nen[s] = Object.keys(n).filter(function (k) { return k.indexOf('mh-') !== 0; }).length; Object.keys(n).forEach(function (k) { if (n[k] && n[k].t) days[dkey(n[k].t)] = 1; }); });
     var cards = J('vocab.cards', {}); o.cards = Object.keys(cards || {}).length; o.cardsDue = Object.keys(cards || {}).filter(function (k) { var c = cards[k]; return c && (!c.due || c.due <= o.today); }).length;
@@ -45,6 +58,9 @@
         var open = Object.keys(secs).filter(function (x) { return !(st.done && st.done[x]); }); if (!open.length) continue;
         var mode = m[3] || '', cnt = open.reduce(function (a, x) { return a + secs[x]; }, 0);
         U.push({ site: 'ielts', label: BN(m[1]) + ' · Test ' + m[2], sub: (open.indexOf('L') >= 0 && open.indexOf('R') >= 0 ? 'Listening + Reading' : open[0] === 'L' ? 'Listening' : 'Reading') + (mode && mode.length > 1 ? (mode[0] === 'L' ? ' Part ' : ' Passage ') + mode.slice(1) : '') + (m[4] ? ' · thi thử' : '') + ' · đã làm ' + cnt + ' câu', href: 'cam/' + BD(m[1]) + '/test-' + m[2] + '.html' + (mode ? '?part=' + mode + (m[4] ? '&thi=1' : '') : ''), at: (st.time && 0) || 0 });
+      } else if ((m = /^aptis\.ans\.([a-z]\d+)\.(core|reading|listening|writing)(?:\.([a-z]\d?))?$/.exec(key))) {
+        var aa = J(key, null); if (!aa || typeof aa !== 'object') continue; var an = Object.keys(aa).filter(function (q) { return aa[q] !== '' && aa[q] != null; }).length; if (!an) continue;
+        U.push({ site: 'aptis', label: 'Aptis · ' + aptisName(m[1]), sub: ASK[m[2]] + (m[3] ? ' · ' + APN(m[3]) : '') + ' · đã làm ' + an + ' câu', href: 'aptis/test.html?t=' + m[1] + '&s=' + m[2] + (m[3] ? '&p=' + m[3] : ''), at: 0 });
       }
     }
     o.unfinished = U;
@@ -52,6 +68,7 @@
     var R = [];
     th.forEach(function (r) { if (r && r.at) R.push({ site: 'toeic', at: +new Date(r.at), label: (r.test > 10 ? 'ETS 2024 · Test ' + (r.test - 10) : 'ETS 2026 · Test ' + r.test) + ' · ' + (r.name || ''), res: r.got + '/' + r.total + (r.lcS || r.rcS ? ' · ~' + ((r.lcS || 0) + (r.rcS || 0)) : ''), href: r.ans && r.mode ? 'toeic/test.html?t=' + r.test + '&m=' + r.mode + '&xem=' + r.at : '', src: 'ets26.hist', rk: String(r.at) }); });
     BOOKS.forEach(function (b) { J('cam' + b + '.hist', []).forEach(function (r) { if (r && r.t) R.push({ site: 'ielts', at: +r.t, label: BN(b).replace('Cambridge IELTS', 'Cambridge') + ' · Test ' + r.test + ' · ' + (r.sec === 'L' ? 'Listening' : r.sec === 'R' ? 'Reading' : (r.sec || '')), res: r.got + '/' + r.total + (r.band ? ' · band ' + r.band : ''), href: r.ans ? 'cam/' + BD(b) + '/test-' + r.test + '.html?xem=' + r.t : '', src: 'cam' + b + '.hist', rk: String(r.t) }); }); });
+    AH.forEach(function (r) { if (r && r.at) R.push({ site: 'aptis', at: +r.at, label: 'Aptis · ' + aptisName(r.t) + ' · ' + (ASK[r.s] || r.s) + (r.p ? ' · ' + APN(r.p) : '') + (r.thi ? ' (thi thử)' : ''), res: r.s === 'writing' ? (r.words || 0) + ' từ' : r.p && r.tot ? r.got + '/' + r.tot + ' câu' : r.sc != null ? r.sc + '/50' + (r.lv ? ' · ' + r.lv : '') : '', href: '', src: 'aptis.hist', rk: String(r.at) }); });
     o.recent = R.sort(function (a, b) { return b.at - a.at; }).slice(0, 8);
     // điểm tuần (giống bảng xếp hạng)
     var dd = new Date(), mon = new Date(dd.getFullYear(), dd.getMonth(), dd.getDate() - (dd.getDay() + 6) % 7), wp = 0, wd = 0;

@@ -1,0 +1,36 @@
+WEB APTIS — luật Realtime Database cần THÊM (thầy tự dán, Claude không tự Publish)
+================================================================================
+
+Web Aptis (mangomint1805.github.io/aptis/) giờ gửi "đang online" và "lịch sử xem trang" giống hệt web TOEIC,
+chỉ khác tên nhánh: online/aptis, who/aptis, log/aptis. Các trường gửi lên Y HỆT web TOEIC, không có trường mới:
+  - online/aptis/{mã tab}: t, p
+  - who/aptis/{mã tab}:    e, n, t, u          (chỉ khi học viên đã đăng nhập Google)
+  - log/aptis/{mã tự sinh}: t, k, u, i (+ e, n khi đã đăng nhập)
+Chưa dán luật thì web Aptis vẫn chạy bình thường, chỉ là Firebase từ chối các lần ghi này nên tab
+"🧩 Aptis" trong gv.html (Truy cập web) để trống.
+
+Đăng nhập Google và đồng bộ tiến độ (Firestore users/{uid}) KHÔNG cần sửa luật: chỉ thêm các khoá aptis.* vào
+cùng tài liệu users/{uid} như các khoá ets26.*, cam*.* đang có. Không cần sửa Firestore.
+
+CÁC BƯỚC
+1. Mở https://console.firebase.google.com → dự án minto-english → Build → Realtime Database → tab Rules.
+2. Xem nhánh "online" đang viết theo kiểu nào:
+
+   KIỂU A — mỗi web một khối riêng, ví dụ:
+       "online": {
+         "toeic": { ... },
+         "cam": { ... },
+         ...
+   → Trong "online": copy NGUYÊN khối "toeic": { ... } (từ dòng "toeic": { tới dấu } đóng của nó),
+     dán ngay bên dưới, đổi chữ "toeic" ở dòng đầu thành "aptis". Nhớ dấu phẩy giữa hai khối.
+   → Làm y hệt cho nhánh "who" và nhánh "log" (mỗi nhánh copy khối "toeic" của chính nhánh đó).
+
+   KIỂU B — một khối chung có biến, ví dụ "$web" hoặc "$site", kèm điều kiện kiểu
+       $web.matches(/^(toeic|cam|summary-new|summary-old|summary-thpt)$/)
+   → Thêm |aptis vào danh sách đó ở cả 3 nhánh online, who, log:
+       $web.matches(/^(toeic|cam|summary-new|summary-old|summary-thpt|aptis)$/)
+
+   (Nếu luật cho phép mọi tên web, không liệt kê gì cả, thì không cần sửa gì.)
+3. Bấm Publish. Nếu Firebase báo lỗi đỏ, thường là thiếu/thừa dấu phẩy hoặc ngoặc — kiểm tra chỗ vừa dán.
+4. Mở mangomint1805.github.io/aptis/ trên một máy khác (hoặc tab ẩn danh), rồi xem gv.html#truy-cap → tab 🧩 Aptis:
+   phải thấy "1 đang học" và một dòng trong lịch sử xem trang.
