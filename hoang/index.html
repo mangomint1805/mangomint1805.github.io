@@ -127,14 +127,13 @@ function home(){
   const ti=P.findIndex(d=>d.date===t);const nx=ti>=0?ti:P.findIndex(d=>d.date>t);
   if(nx>=0)h+='<p style="margin:12px 0 0"><a class="btn" href="#d'+nx+'">'+(ti>=0?'▶ Học bài hôm nay':'▶ Bài tiếp theo')+'</a></p>';
   h+='</div>';
-  h+='<div class="card tipcard" style="border-color:#e0752d"><h2>📌 Thầy nhắn Hoàng (14/12)</h2>'+
-    '<p>Hôm nay em lên lớp đầy đủ, tốt lắm! Nhưng trên trang này, từ <b>08/12</b> tới giờ thầy chưa thấy bài nào được lưu. Nếu em có học mà chưa đăng nhập Google thì em <b>đăng nhập ở khung dưới</b> để kết quả gửi về cho thầy nha.</p>'+
-    '<p>Còn <b>2 tuần</b> là thi rồi, mình bù lại như vầy, mỗi ngày khoảng 45 phút:</p>'+
-    '<ul><li><b>15/12:</b> Part 5 Thì của động từ (09/12) + Chủ động và bị động (10/12)</li>'+
-    '<li><b>16/12:</b> Part 5 Giới từ (12/12) + Liên từ và cụm giới từ (14/12)</li>'+
-    '<li><b>17/12:</b> Part 1 Tranh có người (11/12) + Tranh vật và cảnh (13/12)</li>'+
-    '<li><b>Từ 18/12:</b> học tiếp theo lộ trình, bỏ qua 2 ngày ôn tuần 1 và tuần 2.</li></ul>'+
-    '<p>Part 5 là phần dễ lên điểm nhất: ngày 07/12 em đã đúng <b>10/16</b>, giữ nhịp đó nha. Trên lớp em còn thiếu <b>Mock test 2</b>, nhớ làm luôn. Học xong mỗi ngày chụp màn hình gửi thầy 💪</p></div>';
+  h+='<div class="card tipcard" style="border-color:#e0752d"><h2>📌 Lộ trình mới (16/12)</h2>'+
+    '<p>Thầy đã sắp xếp lại lộ trình để em <b>bắt đầu lại từ 17/12</b>, mỗi ngày khoảng 45–60 phút, vẫn kịp đề thi 28/12:</p>'+
+    '<ul><li><b>17–19/12:</b> Part 5 (thì, bị động, giới từ, liên từ) + Part 1</li>'+
+    '<li><b>20–23/12:</b> Part 3, Part 4, Part 6, Part 7</li>'+
+    '<li><b>24–26/12:</b> làm đề full Nghe, Đọc rồi chữa lỗi</li>'+
+    '<li><b>27/12:</b> nghỉ ngơi, chuẩn bị giấy tờ</li></ul>'+
+    '<p>Nhớ <b>đăng nhập Google</b> trước khi làm để kết quả gửi về cho thầy nha. Cố lên Hoàng 💪</p></div>';
   h+='<div class="card tipcard"><h2>💡 Thầy nhận xét tuần 1 (07/12)</h2>'+
     '<p>Hoàng học đều mỗi ngày, rất tốt! Part 5 đã lên từ <b>3/12</b> (02/12) tới <b>10/16</b> (07/12). Part 2 đúng khoảng <b>2/3</b>. Thầy xem các câu em sai và thấy 3 lỗi hay lặp lại nhất:</p>'+
     '<h3>1. Chỗ trống đứng trước danh từ → chọn TÍNH TỪ</h3>'+
@@ -155,7 +154,7 @@ function home(){
   INTAKE.parts.forEach(([n,a,b])=>{const p=Math.round(a*100/b);h+='<div class="bar'+(p<40?' weak':'')+'"><span>'+n+'</span><i><u style="width:'+p+'%"></u></i><span>'+a+'/'+b+'</span></div>';});
   h+='</div></div>';
   if(XP.length){h+='<div class="week"><h2>🎯 Luyện thêm · Nghe + Part 5 từ vựng</h2><p class="muted" style="margin:0 0 8px">Thầy giao thêm cho em. Làm xen kẽ khi rảnh, mỗi bài khoảng 15 phút.</p>';XP.forEach((d,k)=>{const x=dayStat(d),done=x.need>0&&x.tot>=x.need;h+='<a class="day'+(done?' done':'')+'" href="#x'+k+'"><span class="d" style="font-size:1.4rem">'+(d.title.startsWith('Luyện nghe')?'🎧':'📝')+'</span><span class="t"><b>'+esc(d.title)+'</b></span><span class="s">'+(done?'✓ '+x.ok+'/'+x.tot:x.tot?x.ok+'/'+x.tot:'')+'</span></a>';});h+='</div>';}
-  const weeks=[['Tuần 1 · Part 5 từ loại + Part 2',0,7],['Tuần 2 · Thì, bị động, giới từ + Part 1',7,14],['Tuần 3 · Part 3, 4, 6, 7',14,21],['Tuần 4 · Đề full + về đích',21,P.length]];
+  const weeks=[['Tuần 1 · Part 5 từ loại + Part 2 (đã học)',0,6],['Chặng 2 · Học bù + Part 1–7 (17–23/12)',6,13],['Về đích · Đề full (24–27/12)',13,P.length]];
   weeks.forEach(([wn,a,b])=>{h+='<div class="week"><h2>'+wn+'</h2>';for(let i=a;i<b&&i<P.length;i++){const d=P[i],f=fmt(d.date),done=isDone(i),x=dayStat(i);const cls=(d.date===t?' today':'')+(done?' done':'')+(d.date>t?' future':'');const tag=d.kind==='test'?'<span class="tag test">Đề full</span>':d.kind==='review'?'<span class="tag review">Ôn tập</span>':d.kind==='rest'?'<span class="tag">Trước ngày thi</span>':'';
     h+='<a class="day'+cls+'" href="#d'+i+'"><span class="d">'+f.wd+'<b>'+f.d+'</b>/'+f.m+'</span><span class="t"><b>'+esc(d.title)+'</b>'+tag+'</span><span class="s">'+(done?'✓ Xong':x.tot?x.ok+'/'+x.tot:(d.date===t?'Hôm nay':''))+'</span></a>';}
     h+='</div>';});
