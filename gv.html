@@ -879,7 +879,7 @@ async function renderSubs(code, S) {
   if (!T.length) { box.innerHTML = h + '<p class="note">Chưa có bài kiểm tra nào của lớp này trong file chấm điểm' + (rule && !subsKey(rule[1]) ? ' (chưa có khoá file ' + rule[1] + ')' : '') + '.</p>' + keyForm; return; }
   h += '<label class="note">Bài: <select data-subsel="' + esc(code) + '">' + T.map(id => '<option value="' + esc(id) + '"' + (id === sel ? ' selected' : '') + '>' + esc(testLabel(id)) + ' (' + mine.filter(r => r.id === id).length + ' bài nộp)</option>').join('') + '</select></label>';
   const got = S.map(() => 0), odd = [];
-  mine.filter(r => r.id === sel).forEach(r => { const i = matchIdx({ e: '', n: r.n }, code, S); if (i >= 0) got[i]++; else if (!odd.includes(r.n)) odd.push(r.n); });
+  mine.filter(r => r.id === sel).forEach(r => { const i = matchIdx({ e: '', n: r.n }, code, S); if (i >= 0) got[i]++; else if (!odd.includes(r.n) && !((ROS.cls[code] && ROS.cls[code].off) || []).some(o => nm(o.n) === nm(r.n))) odd.push(r.n); });
   // đã có điểm trên ERP (làm giấy / thầy nhập tay) cũng tính là đã làm
   const EC = (E && E.v && E.v[code]) || {}, ek = Object.keys(EC).find(k => k.toLowerCase().replace(/\s+/g, ' ').trim() === testLabel(sel).toLowerCase());
   if (ek) Object.keys(EC[ek]).forEach(n => { const i = matchIdx({ e: '', n }, code, S); if (i >= 0) got[i]++; });
