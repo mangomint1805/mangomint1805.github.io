@@ -863,7 +863,7 @@ async function renderSubs(code, S) {
     '<button type="button" class="btn" data-subsave="1">Lưu khoá</button></details>';
   if (!keys.length) { box.innerHTML = '<h4>📝 Chưa nộp Mock test / Minitest</h4>' + keyForm; return; }
   box.innerHTML = '<h4>📝 Chưa nộp Mock test / Minitest</h4><p class="note">Đang đọc danh sách bài nộp…</p>' + keyForm;
-  const R = await loadSubs(); if ($('rosCls').value !== code) return;
+  const [R, E] = await Promise.all([loadSubs(), loadErp()]); if ($('rosCls').value !== code) return;
   const rule = CLASS_TESTS.find(r => r[0].test(code)), errs = R.filter(x => x.err && x.err !== 'nokey');
   let pool = R.filter(x => !x.err && (!rule || x.g === rule[1]));
   const subs = [], tests = new Set();
@@ -880,9 +880,12 @@ async function renderSubs(code, S) {
   h += '<label class="note">Bài: <select data-subsel="' + esc(code) + '">' + T.map(id => '<option value="' + esc(id) + '"' + (id === sel ? ' selected' : '') + '>' + esc(testLabel(id)) + ' (' + mine.filter(r => r.id === id).length + ' bài nộp)</option>').join('') + '</select></label>';
   const got = S.map(() => 0), odd = [];
   mine.filter(r => r.id === sel).forEach(r => { const i = matchIdx({ e: '', n: r.n }, code, S); if (i >= 0) got[i]++; else if (!odd.includes(r.n)) odd.push(r.n); });
+  // đã có điểm trên ERP (làm giấy / thầy nhập tay) cũng tính là đã làm
+  const EC = (E && E.v && E.v[code]) || {}, ek = Object.keys(EC).find(k => k.toLowerCase().replace(/\s+/g, ' ').trim() === testLabel(sel).toLowerCase());
+  if (ek) Object.keys(EC[ek]).forEach(n => { const i = matchIdx({ e: '', n }, code, S); if (i >= 0) got[i]++; });
   const miss = S.map((s, i) => got[i] ? null : { n: s.n }).filter(Boolean), lb = testLabel(sel);
-  h += todoGroup('subs', { h: 'Chưa nộp ' + lb, msg: '📣 Lớp ' + code + ': các bạn sau chưa nộp bài ' + lb + ' online:', end: 'Các bạn làm bài sớm giúp thầy nha!' }, miss,
-    (S.length - miss.length) + '/' + S.length + ' bạn đã nộp' + (odd.length ? ' · bài nộp không khớp tên trên ERP: <b>' + odd.map(esc).join(', ') + '</b> (kiểm tra xem có bạn nào gõ tên khác không)' : ''), 'Cả lớp đã nộp ' + lb + ' 👍');
+  h += todoGroup('subs', { h: 'Chưa nộp ' + lb, msg: '📣 Lớp ' + code + ': các bạn sau chưa làm bài ' + lb + ':', end: 'Các bạn làm bài sớm giúp thầy nha!' }, miss,
+    (S.length - miss.length) + '/' + S.length + ' bạn đã làm (nộp online hoặc đã có điểm trên ERP)' + (odd.length ? ' · bài nộp không khớp tên trên ERP: <b>' + odd.map(esc).join(', ') + '</b> (kiểm tra xem có bạn nào gõ tên khác không)' : ''), 'Cả lớp đã nộp ' + lb + ' 👍');
   box.innerHTML = h + keyForm;
 }
 window.GVTODO = () => { if ($('rosTodo')) renderTodo(); };
@@ -998,8 +1001,9 @@ function vtOptions() {
   f.innerHTML = codes.length ? clsOptHtml(codes) : '<option value="">Chưa có danh sách lớp (dán ở tab 📈 Truy cập web)</option>';
   if (codes.length) pickCls(f, codes, want);
 }
-let ERPC = { t: 0, p: null };
+var ERPC;
 function loadErp(force) {
+  ERPC = ERPC || { t: 0, p: null };
   if (!force && ERPC.p && Date.now() - ERPC.t < 120000) return ERPC.p;
   ERPC.t = Date.now();
   ERPC.p = (window.MACC && MACC.fs ? MACC.fs().then(x => x.F.getDoc(x.F.doc(x.db, 'config', 'erp'))).then(sn => { if (!sn || !sn.exists()) return null; const d = sn.data() || {}; try { return { t: d.t || 0, v: JSON.parse(d.v || '{}') }; } catch (e) { return null; } }) : Promise.resolve(null)).catch(() => null);
