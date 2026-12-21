@@ -101,7 +101,16 @@ const EXAM=new Date('2026-12-28T07:00:00+07:00');
 const BASE='/toeic/';
 const KEY='mt.hoang';
 const LET='ABCD';
-const INTAKE={total:145,lc:22,rc:20,parts:[['Part 1',1,2],['Part 2',9,18],['Part 3',7,18],['Part 4',5,12],['Part 5',5,15],['Part 6',5,8],['Part 7',10,27]]};
+// Điểm đầu vào và nhận xét nằm trong Firestore fb/hoang-private: chỉ Hoàng và thầy đọc được.
+let PRIV=null,privT=0;
+async function loadPriv(){
+  if(PRIV||privT)return;privT=1;
+  try{for(let i=0;i<60&&!(window.MACC&&MACC.user&&MACC.user());i++)await new Promise(r=>setTimeout(r,250));
+    if(!window.MACC||!MACC.user()){privT=0;return;}
+    const x=await MACC.fs();const s=await x.F.getDoc(x.F.doc(x.db,'fb','hoang-private'));
+    if(s.exists()){PRIV=s.data();if(!cur&&!/^#(d|x|gv)/.test(location.hash))home();}
+  }catch(e){if(!e||e.code!=='permission-denied')privT=0;}
+}
 const P=window.HPLAN||[];const XP=window.HEXTRA||[];
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('hoang.toeic.v1')||'{}')}catch(e){S={}}
 let VIEW=null; // giáo viên xem tiến độ: {name,email,at}
@@ -122,51 +131,16 @@ function home(){
   const t=todayStr();let doneN=0,ok=0,tot=0;P.forEach((d,i)=>{if(isDone(i))doneN++;const x=dayStat(i);ok+=x.ok;tot+=x.tot;});
   let h='<div class="top"><a class="brand" href="/">Minto English</a><span class="muted">Lộ trình riêng</span></div>';
   h+='<div class="card hero"><h1>Lộ trình TOEIC của <em>Hoàng</em></h1><div class="count"><b>'+left+'</b><span>ngày nữa tới kỳ thi <b>28/12</b></span></div>';
-  h+='<div class="stats"><div class="stat"><b>145</b><span>điểm đầu vào</span></div><div class="stat"><b>'+doneN+'/'+P.length+'</b><span>ngày đã học</span></div><div class="stat"><b>'+(tot?Math.round(ok*100/tot)+'%':'–')+'</b><span>câu đúng</span></div></div>';
+  h+='<div class="stats">'+(PRIV?'<div class="stat"><b>'+esc(PRIV.score)+'</b><span>điểm đầu vào</span></div>':'')+'<div class="stat"><b>'+doneN+'/'+P.length+'</b><span>ngày đã học</span></div><div class="stat"><b>'+(tot?Math.round(ok*100/tot)+'%':'–')+'</b><span>câu đúng</span></div></div>';
   h+='<div class="prog"><u style="width:'+Math.round(doneN*100/P.length)+'%"></u></div>';
   const ti=P.findIndex(d=>d.date===t);const nx=ti>=0?ti:P.findIndex(d=>d.date>t);
   if(nx>=0)h+='<p style="margin:12px 0 0"><a class="btn" href="#d'+nx+'">'+(ti>=0?'▶ Học bài hôm nay':'▶ Bài tiếp theo')+'</a></p>';
   h+='</div>';
-  h+='<div class="card tipcard" style="border-color:#e0752d"><h2>📌 Lộ trình mới (16/12)</h2>'+
-    '<p>Thầy đã sắp xếp lại lộ trình để em <b>bắt đầu lại từ 17/12</b>, mỗi ngày khoảng 45–60 phút, vẫn kịp đề thi 28/12:</p>'+
-    '<ul><li><b>17–19/12:</b> Part 5 (thì, bị động, giới từ, liên từ) + Part 1</li>'+
-    '<li><b>20–23/12:</b> Part 3, Part 4, Part 6, Part 7 (nhẹ lại từ 22/12)</li>'+
-    '<li><b>24–26/12:</b> làm đề full Nghe, Đọc rồi chữa lỗi</li>'+
-    '<li><b>27/12:</b> nghỉ ngơi, chuẩn bị giấy tờ</li></ul>'+
-    '<p style="background:#fff4e5;border-radius:10px;padding:8px 10px">🔄 <b>Cập nhật 21/12:</b> thầy biết em đi làm về mệt, nên mấy ngày cuối thầy làm <b>nhẹ lại</b>: 22/12 chỉ Part 6 + Part 5 từ vựng (14 câu), 23/12 Part 7 (12 câu), 24–25/12 đề full (phần Đọc chia 2 lần được), 26/12 ôn vở lỗi + 20 câu. Mỗi tối khoảng 30 phút thôi, tới đâu chắc tới đó nha 💪</p>'+
-    '<p>Nhớ <b>đăng nhập Google</b> trước khi làm để kết quả gửi về cho thầy nha. Cố lên Hoàng 💪</p></div>';
-  h+='<div class="card tipcard" style="border-color:#2e7d32"><h2>💬 Thầy nhận xét tuần 2 (21/12)</h2>'+
-    '<p>Hoàng học <b>đủ 5 ngày liền (17–21/12)</b>, có hôm còn làm trước bài, thầy rất vui 👏 Tỉ lệ đúng đang lên: Part 5 thì/bị động <b>11/34</b> → giới từ, liên từ <b>16/34</b>; Part 1 <b>14/23</b>; Part 3 <b>13/24</b>. Còn đúng 1 tuần, em tập trung sửa 4 lỗi dưới đây là lên điểm nhanh nhất:</p>'+
-    '<h3>1. Sau động từ khuyết thiếu → động từ NGUYÊN MẪU</h3>'+
-    '<p><b>can / may / will / should / must + V</b> (không thêm -s, -ing, -ed): <i>may <b>provide</b></i> (em chọn provides), <i>can <b>discard</b></i>. Sau <b>we / they / I</b> ở hiện tại cũng là V nguyên mẫu: <i>We <b>ask</b> that you…</i></p>'+
-    '<h3>2. Các cấu trúc TO V hay ra</h3>'+
-    '<ul><li><b>plan / want / decide + to V</b>: plans <b>to resign</b></li><li><b>enable / allow / cause / hire + người + to V</b>: enables executives <b>to counsel</b>, hired Noah Wan <b>to evaluate</b></li><li>Người bị tác động → bị động <b>to be V3</b>: cause businesses <b>to be forgotten</b>; <b>are invited</b> to the lecture</li></ul>'+
-    '<h3>3. Chỗ trống cần DANH TỪ chỉ VẬT, không phải người</h3>'+
-    '<p>Đoán đúng là danh từ rồi nhưng em hay chọn nhầm đuôi chỉ người: <i>a full-scale <b>review</b></i> (không phải reviewer), <i>brake system <b>inspections</b></i> (không phải inspector), <i>formed <b>partnerships</b></i>, <i>writing <b>style</b></i>, <i>includes a <b>calculator</b></i>. Tự hỏi: <b>người</b> được kiểm tra/lập ra, hay <b>việc/vật</b>? Sau <b>be</b> mà không có danh từ theo sau → tính từ: are <b>useful</b>.</p>'+
-    '<h3>4. BY khác UNTIL</h3>'+
-    '<p><b>by + mốc giờ</b> = trễ nhất là lúc đó (hạn chót): finished <b>by</b> 4 P.M., arrive <b>by</b> Nov 15. <b>until</b> = kéo dài liên tục tới lúc đó (stay, wait, open… until). Nhớ thêm: <b>at</b> the age of five, feedback <b>about</b>, <b>following</b> the debate (= sau). Hai ý cùng chiều nối bằng <b>and</b>: reliability <b>and</b> gas mileage.</p>'+
-    '<h3>Nghe: Part 2 câu "A hay B?" và Part 3–4</h3>'+
-    '<p>Câu lựa chọn <b>A or B</b> rất hay có đáp án <b>không chọn cả hai</b>: <i>Let\'s ask Patricia first</i>, <i>My flight was just canceled</i>, <i>They\'re being picked up</i>. Đáp án lặp lại từ trong câu hỏi thường là <b>bẫy</b>. Part 3–4: câu đầu hỏi <b>ai / ở đâu / nói về gì</b> thì nghe <b>1–2 câu đầu</b> là có đáp án; câu cuối hỏi <b>làm gì tiếp theo</b> thì nghe <b>câu cuối</b> (I\'ll…, Let me…).</p>'+
-    '<p>Câu nào sai em đọc lời giải, chép vào vở và <b>gạch dưới chữ quyết định</b> (can, by, a…). Ngày 26/12 (chữa lỗi) em mở vở ra ôn lại mấy lỗi này trước nha. Cố lên Hoàng, sắp tới đích rồi 💪</p></div>';
-  h+='<details class="card tipcard"><summary><b>💡 Thầy nhận xét tuần 1 (07/12)</b> <span class="muted">· bấm để xem lại</span></summary>'+
-    '<p>Hoàng học đều mỗi ngày, rất tốt! Part 5 đã lên từ <b>3/12</b> (02/12) tới <b>10/16</b> (07/12). Part 2 đúng khoảng <b>2/3</b>. Thầy xem các câu em sai và thấy 3 lỗi hay lặp lại nhất:</p>'+
-    '<h3>1. Chỗ trống đứng trước danh từ → chọn TÍNH TỪ</h3>'+
-    '<p>Đây là lỗi em gặp nhiều nhất. Ví dụ <i>a ------- domestic flight</i>, <i>------- discounts</i>, <i>the ------- surveys</i>, <i>------- customers</i>: chỗ trống đứng ngay trước danh từ nên cần tính từ (connecting, deep, completed, satisfied), không chọn trạng từ <b>-ly</b> hay danh từ <b>-tion/-ity</b>.</p>'+
-    '<p class="muted">Đuôi tính từ hay gặp: -al, -ful, -ive, -able/-ible, -ous, -ent/-ant, -ed, -ing.</p>'+
-    '<h3>2. Chỗ trống đứng cạnh động từ hoặc tính từ → chọn TRẠNG TỪ (-ly)</h3>'+
-    '<p><i>can ------- store</i> → securely · <i>has grown -------</i> → significantly · <i>is ------- being evaluated</i> → actively · <i>------- responsible</i> → financially. Câu đã đủ chủ ngữ và động từ thì chỗ trống thường là trạng từ.</p>'+
-    '<h3>3. Động từ + người + TO V</h3>'+
-    '<p><b>ask / allow / require / encourage + người + to V</b>: <i>are asked to respect</i>, <i>allows customers to place</i>. <b>prefer / plan / decide / hope + to V</b>: <i>prefers to commute</i>. Câu chưa có động từ chính thì chọn động từ chia thì: <i>Maria Stanley revealed…</i></p>'+
-    '<h3>Part 2: nghe CHỮ ĐẦU câu hỏi</h3>'+
-    '<p><b>When</b> → thời gian (Right after lunch), <b>Who</b> → người (The florist…, We\'re using a recorded video), <b>Where</b> → nơi chốn hoặc nguồn (From a supplier…). Em hay chọn đáp án có <b>từ nghe giống câu hỏi</b> (start → started, arrangements → arranged): đó thường là <b>bẫy</b>. Với câu trần thuật (<i>I\'d like to attend the job fair</i>) thì đáp án hay là câu trả lời gián tiếp (Registration closed yesterday).</p>'+
-    '<h3>Mỗi ngày làm thêm</h3>'+
-    '<p>Câu nào sai, em đọc lời giải rồi <b>chép lại câu đó vào vở</b>, gạch dưới từ đứng trước và sau chỗ trống. Không chắc thì loại đáp án sai trước, đừng chọn bừa (A) nha. Cố lên, còn 3 tuần thôi! 💪</p></details>';
+  if(PRIV)h+=PRIV.top;
   if(VIEW)h='<div class="card" style="border-color:#4b3aa8"><b>👀 Thầy đang xem tiến độ của '+esc(VIEW.name||VIEW.email)+'</b><div class="muted">Cập nhật lần cuối: '+(VIEW.at?new Date(VIEW.at).toLocaleString('vi-VN'):'chưa có')+' · <a href="#" id="exitgv">Thoát</a></div></div>'+h;
   else h+='<div class="card"><b>Lưu tiến độ để thầy theo dõi</b><p class="muted" style="margin:4px 0 8px">Em đăng nhập bằng tài khoản Google, kết quả từng ngày sẽ tự gửi cho thầy và không mất khi đổi máy.</p><div id="accbox"></div></div>';
   if(!VIEW)h+='<a class="day" href="/summary-new/?lop=TOA122624"><span class="d" style="font-size:1.4rem">📘</span><span class="t"><b>Bài trên lớp TOA122624</b><span class="muted">Tóm tắt các bài thầy đã dạy trên lớp (web Tóm tắt)</span></span><span class="s">→</span></a>';
-  h+='<div class="card"><h2>Kết quả test đầu vào (01/12)</h2><p class="muted">Nghe 22/50 · Đọc 20/50 · làm trên điện thoại, 49 phút. Đỏ là phần cần ưu tiên.</p><div class="bars">';
-  INTAKE.parts.forEach(([n,a,b])=>{const p=Math.round(a*100/b);h+='<div class="bar'+(p<40?' weak':'')+'"><span>'+n+'</span><i><u style="width:'+p+'%"></u></i><span>'+a+'/'+b+'</span></div>';});
-  h+='</div></div>';
+  if(PRIV)h+=PRIV.bottom;
   if(XP.length){h+='<div class="week"><h2>🎯 Luyện thêm · Nghe + Part 5 từ vựng</h2><p class="muted" style="margin:0 0 8px">Thầy giao thêm cho em. Làm xen kẽ khi rảnh, mỗi bài khoảng 15 phút.</p>';XP.forEach((d,k)=>{const x=dayStat(d),done=x.need>0&&x.tot>=x.need;h+='<a class="day'+(done?' done':'')+'" href="#x'+k+'"><span class="d" style="font-size:1.4rem">'+(d.title.startsWith('Luyện nghe')?'🎧':'📝')+'</span><span class="t"><b>'+esc(d.title)+'</b></span><span class="s">'+(done?'✓ '+x.ok+'/'+x.tot:x.tot?x.ok+'/'+x.tot:'')+'</span></a>';});h+='</div>';}
   const weeks=[['Tuần 1 · Part 5 từ loại + Part 2 (đã học)',0,6],['Chặng 2 · Học bù + Part 1–7 (17–23/12)',6,13],['Về đích · Đề full (24–27/12)',13,P.length]];
   weeks.forEach(([wn,a,b])=>{h+='<div class="week"><h2>'+wn+'</h2>';for(let i=a;i<b&&i<P.length;i++){const d=P[i],f=fmt(d.date),done=isDone(i),x=dayStat(i);const cls=(d.date===t?' today':'')+(done?' done':'')+(d.date>t?' future':'');const tag=d.kind==='test'?'<span class="tag test">Đề full</span>':d.kind==='review'?'<span class="tag review">Ôn tập</span>':d.kind==='rest'?'<span class="tag">Trước ngày thi</span>':'';
@@ -185,7 +159,7 @@ async function gvView(){
     const x=await MACC.fs();const qs=await x.F.getDocs(x.F.collection(x.db,'users'));let best=null;
     qs.forEach(d=>{const v=d.data();const r=v.d&&v.d[KEY];if(!r)return;let o;try{o=JSON.parse(r)}catch(e){return}if(!best||(o._at||0)>(best.S._at||0))best={S:o,name:v.name,email:v.email};});
     if(!best)throw new Error('Chưa có dữ liệu: Hoàng chưa đăng nhập Google trên trang này, hoặc chưa làm bài nào.');
-    S=best.S;VIEW={name:best.name,email:best.email,at:S._at};history.replaceState(null,'','#');home();
+    loadPriv();S=best.S;VIEW={name:best.name,email:best.email,at:S._at};history.replaceState(null,'','#');home();
   }catch(e){$('app').innerHTML='<div class="card"><p>'+esc(e.message||e)+'</p><p><a href="#">← Về lộ trình</a></p></div>';}
 }
 
@@ -249,7 +223,7 @@ function gate(){
   const ab=$('accbox');if(window.MACC)MACC.render(ab);
   clearInterval(gateT);gateT=setInterval(()=>{if(logged()){clearInterval(gateT);route();}else if(window.MACC&&ab.textContent.indexOf('Đang tải')>=0)MACC.render(ab);},1000);
 }
-function route(){if(location.hash==='#gv')return gvView();if(!logged())return gate();if(!localStorage.getItem(KEY))save();const mx=location.hash.match(/^#x(\d+)/);if(mx)return dayView('x'+mx[1]);const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
+function route(){if(location.hash==='#gv')return gvView();if(!logged())return gate();loadPriv();if(!localStorage.getItem(KEY))save();const mx=location.hash.match(/^#x(\d+)/);if(mx)return dayView('x'+mx[1]);const m=location.hash.match(/^#d(\d+)/);if(m)dayView(+m[1]);else{cur=null;home();}}
 window.addEventListener('hashchange',route);route();
 })();
 </script>

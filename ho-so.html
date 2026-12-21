@@ -120,7 +120,7 @@ function loadFb(){
     F.getDocs(F.query(F.collection(x.db,'fb'),F.where('email','==',(u.email||'').toLowerCase()))).catch(function(){ return null; }),
     F.getDocs(F.query(F.collection(x.db,'rec'),F.where('uid','==',u.uid))).catch(function(){ return null; }) ]).then(function(r){
       var L=[];
-      if(r[0]) r[0].forEach(function(d){ var v=d.data(); L.push({kind:'ws',title:(v.test||'')+' · '+(v.task||''),text:v.text,band:v.band,at:v.at&&v.at.toDate?v.at.toDate():new Date(0)}); });
+      if(r[0]) r[0].forEach(function(d){ var v=d.data(); if(v.kind==='hoang') return; L.push({kind:'ws',title:(v.test||'')+' · '+(v.task||''),text:v.text,band:v.band,at:v.at&&v.at.toDate?v.at.toDate():new Date(0)}); });
       if(r[1]) r[1].forEach(function(d){ var v=d.data(); L.push({kind:'sp',id:d.id,mime:v.mime,title:(v.test||'')+' · '+(v.part||''),q:v.q,text:v.fb,band:v.band,at:v.fbAt&&v.fbAt.toDate?v.fbAt.toDate():(v.at&&v.at.toDate?v.at.toDate():new Date(0)),sent:v.at&&v.at.toDate?v.at.toDate():null}); });
       FBL=L.sort(function(a,b){ return b.at-a.at; }); window._FSX=x; drawFb();
       if(!VIEW) try{ localStorage.setItem('mt.fbseen',String(Date.now())); }catch(e){}
