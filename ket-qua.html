@@ -78,7 +78,29 @@ th,td{padding:8px 10px;border-bottom:1px solid #efeae0;text-align:left;vertical-
     });
   }
   // ---------- IELTS ----------
-  function norm(x){ return String(x||'').toLowerCase().replace(/[’']/g,"'").replace(/[£$€]/g,'').replace(/[.,;:!?]+$/,'').replace(/\s+/g,' ').trim(); }
+  function norm(x){ return String(x||'').toLowerCase().replace(/[’']/g,"'").replace(/[£$€]/g,'').replace(/[.,;:!?\s]+$/,'').replace(/\s+/g,' ').trim(); }
+// So "thoáng" cho những cách viết đều được IELTS chấp nhận: Anh–Anh / Anh–Mỹ (colour/color), số có dấu phẩy hay dấu cách (321,000 = 321000),
+// mã bưu điện / số điện thoại có hay không có dấu cách, giờ 4:30 = 4.30, ngày "13th June" = "June 13". số viết bằng chữ (eighty = 80). Không bỏ qua lỗi chính tả.
+// Đoạn này có bản y hệt trong mangomint1805.github.io/ket-qua.html: sửa một chỗ thì sửa cả hai.
+var MON='january|february|march|april|may|june|july|august|september|october|november|december';
+var NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function loose(x){
+  x=x.replace(/[‐-–—]/g,'-').replace(/\bper cent\b/g,'percent').replace(/\s*%/g,' percent')
+    .replace(/\b(col|harb|lab|fav|neighb|behavi|hum|flav|hon|vap|od|rum)our/g,'$1or').replace(/\bmould/g,'mold').replace(/\btyre/g,'tire').replace(/\bgrey/g,'gray')
+    .replace(/\b(cent|theat|lit|fib|(?:centi|kilo|milli)?met)re(s?)\b/g,'$1er$2').replace(/isation/g,'ization').replace(/\b((?:organ|social|real|special|recogn|civil|standard|minim|maxim|memor|modern|critic|summar|apolog|emphas)i)s(e|es|ed|ing)\b/g,'$1z$2')
+    .replace(/analys(e|es|ed|ing)\b/g,'analyz$1').replace(/\b(travel|cancel|model|label)l(ed|ing|er|ers)\b/g,'$1$2').replace(/\bjewellery\b/g,'jewelry').replace(/\blicence/g,'license').replace(/\bdefence/g,'defense')
+    .replace(/\bprogrammes?\b/g,function(m){return m.replace('mme','m');}).replace(/\bageing\b/g,'aging').replace(/\baluminium\b/g,'aluminum').replace(/\bcatalogue/g,'catalog').replace(/-/g,' ');
+  x=x.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?: (one|two|three|four|five|six|seven|eight|nine))?\b/g,function(m,a,b){return NUM[a]+(b?NUM[b]:0);})
+    .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\b/g,function(m){return NUM[m];})
+    .replace(/\b(\d{1,2}) hundred(?:(?: and)? (\d{1,2}))?\b/g,function(m,a,b){return +a*100+(+b||0);});
+  if(/\d/.test(x)){
+    var d=x.replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/\b(the|of)\b/g,' ').replace(/,/g,' ').replace(/\s+/g,' ').trim();
+    var m=d.match(new RegExp('^(\\d{1,2}) ('+MON+')(?: (\\d{4}))?$')), n=d.match(new RegExp('^('+MON+') (\\d{1,2})(?: (\\d{4}))?$'));
+    if(m) return m[1]+m[2]+(m[3]||''); if(n) return n[2]+n[1]+(n[3]||'');
+    x=x.replace(/(\d):(\d)/g,'$1.$2').replace(/[\s,]/g,'');
+  }
+  return x.replace(/\s+/g,' ').trim();
+}
   function variants(key){ var out=[]; String(key).split(/\s*\/\s*|\s+OR\s+/).forEach(function(alt){ var opts=[''], parts=alt.split(/(\([^)]*\))/);
     parts.forEach(function(p){ if(/^\(.*\)$/.test(p)){ var inner=p.slice(1,-1); opts=opts.concat(opts.map(function(o){return o+inner;})); } else opts=opts.map(function(o){return o+p;}); });
     opts.forEach(function(o){ out.push(norm(o)); }); }); return out; }
@@ -94,7 +116,7 @@ th,td{padding:8px 10px;border-bottom:1px solid #efeae0;text-align:left;vertical-
         if(u==null&&A[S+(n-1)]&&String(A[S+(n-1)]).indexOf(',')>0) u=A[S+(n-1)]; if(u==null&&A[S+(n-2)]&&String(A[S+(n-2)]).split(',').length>2) u=A[S+(n-2)];
         u=u==null?'':String(u); var st;
         if(W) st=W.indexOf(n)<0?'ok':(u?'bad':'skip');
-        else { var v=norm(u); st=!v?'skip':variants(KEY[k]).some(function(x){ return x===v||x.replace(/-/g,' ')===v.replace(/-/g,' '); })?'ok':'bad'; }
+        else { var v=norm(u), lv=loose(v); st=!v?'skip':variants(KEY[k]).some(function(x){ return x===v||x.replace(/-/g,' ')===v.replace(/-/g,' ')||loose(x)===lv; })?'ok':'bad'; }
         var part=S==='L'?'Part '+Math.ceil(n/10):'Passage '+(n<=13?1:n<=26?2:3);
         Q.push({n:n,label:String(n),part:part,sec:S,key:String(KEY[k]),u:u,st:st,cat:NM[C[k]]||'Khác'}); }
       var href=function(){ return 'cam/'+B+'/test-'+T+'.html?xem='+D.at+'&peek=1'; };
