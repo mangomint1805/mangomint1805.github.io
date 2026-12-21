@@ -93,7 +93,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--brand)}
 </head>
 <body>
 <div class="wrap" id="app">Đang tải…</div>
-<script src="plan.js?v=2"></script><script src="extra.js?v=1"></script>
+<script src="plan.js?v=3"></script><script src="extra.js?v=1"></script>
 <script>(function(){var s=document.createElement('script');s.src='/acc.js?v=11';s.onload=function(){try{window.MACC.preload();var b=document.getElementById('accbox');if(b)window.MACC.render(b);}catch(e){}};document.head.appendChild(s);})();</script>
 <script>
 (function(){
@@ -221,7 +221,7 @@ async function dayView(i){
   let sh='';
   try{await Promise.all(tests.map(loadTest));
     d.sets.forEach((st,si)=>{
-      if(st.full){const url=BASE+'test.html?t='+st.full;sh+='<div class="card set"><h3>'+esc(st.label)+'</h3><p>'+(st.sec==='lc'?'Làm <b>phần Nghe (câu 1–100)</b>, 45 phút, đeo tai nghe và làm một mạch.':st.sec==='rc'?'Làm <b>phần Đọc (câu 101–200)</b> trong 75 phút, bấm giờ thật.':'Làm <b>trọn 200 câu</b> trong 120 phút như thi thật.')+'</p><p><a class="btn" target="_blank" rel="noopener" href="'+url+'">Mở đề Test '+st.full+' ↗</a></p><p><label><input type="checkbox" data-full="'+si+'"'+((S[d.date]||{}).done?' checked':'')+'> Em đã làm xong phần này</label></p></div>';return;}
+      if(st.full){const url=BASE+'test.html?t='+st.full;sh+='<div class="card set"><h3>'+esc(st.label)+'</h3><p>'+(st.sec==='lc'?'Làm <b>phần Nghe (câu 1–100)</b>, 45 phút, đeo tai nghe và làm một mạch.':st.sec==='rc'?'Làm <b>phần Đọc (câu 101–200)</b> trong 75 phút, bấm giờ thật.':'Làm <b>trọn 200 câu</b> trong 120 phút như thi thật.')+'</p><p><a class="btn" target="_blank" rel="noopener" href="'+url+'">Mở đề '+(st.full>10?'ETS 2024 · Test '+(st.full-10):'ETS 2026 · Test '+st.full)+' ↗</a></p><p><label><input type="checkbox" data-full="'+si+'"'+((S[d.date]||{}).done?' checked':'')+'> Em đã làm xong phần này</label></p></div>';return;}
       sh+='<div class="card set"><h3>'+esc(st.label)+'<span class="score" data-set="'+si+'"></span></h3>';
       st.items.forEach(it=>{sh+=renderItem(it[0],it[1],it[2],it.slice(0,3).join('-'));});
       sh+='</div>';});
