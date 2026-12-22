@@ -153,7 +153,7 @@ code{background:var(--panel2);border-radius:6px;padding:1px 5px}
 
   // ---------- ghi Firestore ----------
   function writeDe(x, j) {
-    var D = j.x, s = JSON.stringify({ lc: D.data.lc || null, rc: D.data.rc }), parts = [];
+    var D = j.x, s = JSON.stringify({ lc: D.data.lc || null, rc: D.data.rc, note: D.data.note || undefined, mk: D.data.mk || undefined }), parts = [];
     for (var i = 0; i < s.length; i += CHUNK) parts.push(s.slice(i, i + CHUNK));
     var t = D.t, F = x.F, ref = function (id) { return F.doc(x.db, 'de', id); };
     // ghi các khúc phụ trước, khúc chính (de/{t}) sau cùng để học viên không bao giờ đọc thiếu khúc
